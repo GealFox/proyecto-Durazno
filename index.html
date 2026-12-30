@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roadmap del Proyecto — Godot 4 (2D Top-Down 3/4)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      background: #0b1020;
+      color: #e5e7eb;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .surface {
+      background: #11182c;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .surface-soft {
+      background: rgba(17, 24, 44, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .step-line::before {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 42px;
+      bottom: -20px;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(148,163,184,0.28), rgba(148,163,184,0.08));
+    }
+    .step-item:last-child .step-line::before { display: none; }
+    .phase-card.expanded .chevron-icon { transform: rotate(180deg); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b1020]/90 backdrop-blur-md">
+    <div class="mx-auto max-w-5xl px-4 py-3 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/30">
+            <i data-lucide="compass" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">Roadmap del Juego</h1>
+            <p class="text-[11px] text-slate-400">Godot 4 · Vista 2D Top-Down 3/4 · Plan de 16 semanas</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400/50 hover:text-sky-300 transition">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">Exportar</span>
+          </button>
+          <button id="btnImportJson" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-amber-400/50 hover:text-amber-300 transition">
+            <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">Importar</span>
+          </button>
+          <input id="fileImportInput" type="file" accept="application/json" class="hidden" />
+          <button id="btnResetData" type="button" title="Restaurar plan inicial" class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900/70 p-1.5 text-slate-400 hover:border-rose-400/50 hover:text-rose-300 transition">
+            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Simple 3-tab Nav -->
+      <nav class="mt-3 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Vistas">
+        <button type="button" data-tab="roadmap" class="tab-btn active shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-1.5 text-xs font-semibold transition">
+          <i data-lucide="milestone" class="h-3.5 w-3.5"></i> Ruta & Progreso
+        </button>
+        <button type="button" data-tab="biomas" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition">
+          <i data-lucide="map" class="h-3.5 w-3.5"></i> Biomas (4 zonas)
+        </button>
+        <button type="button" data-tab="notas" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition">
+          <i data-lucide="notebook-pen" class="h-3.5 w-3.5"></i> Notas & Godot
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
+
+    <!-- VIEW 1: RUTA & PROGRESO -->
+    <section id="view-roadmap" class="tab-view fade-in space-y-6">
+
+      <!-- Clean Hero Summary + Charts -->
+      <div class="surface rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-medium text-sky-300 uppercase tracking-wider">Estado general</p>
+            <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              <span id="summaryPercent">0%</span> <span class="text-base font-medium text-slate-400">completado</span>
+            </h2>
+            <p id="summaryCounts" class="mt-1 text-xs text-slate-400">0 de 0 tareas listas · Objetivo: juego corto de 30–45 min</p>
+          </div>
+          <button id="btnAddTask" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition">
+            <i data-lucide="plus" class="h-4 w-4"></i> Agregar tarea
+          </button>
+        </div>
+
+        <div class="h-2.5 w-full rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="summaryBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div class="md:col-span-2 rounded-xl bg-slate-950/45 border border-slate-800/80 p-4">
+            <p class="text-xs font-semibold text-slate-200 mb-3">Avance por etapa</p>
+            <div class="relative h-48">
+              <canvas id="chartPhases"></canvas>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-950/45 border border-slate-800/80 p-4">
+            <p class="text-xs font-semibold text-slate-200 mb-3">Tareas totales</p>
+            <div class="relative h-48">
+              <canvas id="chartOverview"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Route (4 friendly phases) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div>
+            <h3 class="text-sm font-bold text-white">Nuestra ruta paso a paso</h3>
+            <p class="text-xs text-slate-400">Hacé clic en una etapa para ver, tildar o editar sus tareas.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnExpandAll" type="button" class="rounded-lg border border-slate-700/80 bg-slate-900/60 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white transition">Expandir todo</button>
+            <button id="btnCollapseAll" type="button" class="rounded-lg border border-slate-700/80 bg-slate-900/60 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white transition">Contraer</button>
+          </div>
+        </div>
+
+        <!-- Clean vertical milestone timeline -->
+        <div id="timelineContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- Subtle note about key improvements -->
+      <div class="surface-soft rounded-2xl p-4 sm:p-5">
+        <p class="text-xs font-semibold text-amber-300 mb-1.5">Claves de este plan</p>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          La prioridad es cerrar primero el <strong>Bioma 1 completo</strong> (con guardado y cambio de escena ya funcionando) antes de armar los otros tres. Aprovechamos <strong>viñetas de cómic</strong> para intros y recuerdos, un <strong>selector visual hombre/mujer</strong> y un único sistema reutilizable de peligro/refugio para no duplicar trabajo.
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: BIOMAS -->
+    <section id="view-biomas" class="tab-view hidden fade-in space-y-5">
+      <div class="surface rounded-2xl p-5 sm:p-6">
+        <div class="mb-5">
+          <h2 class="text-base font-bold text-white">Recorrido de los 4 biomas</h2>
+          <p class="text-xs text-slate-400 mt-1">Cada zona revela una parte del lore de las dos civilizaciones ancestrales y entrega una pista hacia la siguiente. Tocá el lápiz para editar lo que necesiten.</p>
+        </div>
+        <div id="biomesContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: NOTAS & GODOT -->
+    <section id="view-notas" class="tab-view hidden fade-in space-y-5">
+      <!-- Team Notes -->
+      <div class="surface rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Cuaderno del equipo</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Para anotar ideas de historia, cambios de alcance, decisiones o pendientes.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <input id="noteTitle" type="text" placeholder="Título de la nota (ej. Idea para el final abierto)" class="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+          <textarea id="noteBody" rows="3" placeholder="Escribí acá..." class="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"></textarea>
+          <div class="flex justify-end">
+            <button id="btnAddNote" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition">
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i> Guardar nota
+            </button>
+          </div>
+        </div>
+
+        <div id="notesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2"></div>
+      </div>
+
+      <!-- Compact Godot Reference -->
+      <div class="surface rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-white">Referencia rápida — Estructura en Godot 4</h2>
+          <p class="text-xs text-slate-400 mt-0.5">La misma organización del archivo ZIP para que el proyecto se mantenga prolijo.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3.5 font-mono space-y-1 text-slate-300">
+            <p class="text-sky-300 font-semibold font-sans text-[11px] uppercase tracking-wider mb-2">Carpetas principales</p>
+            <div><span class="text-amber-300">autoloads/</span> GameState, SceneManager, SaveManager</div>
+            <div><span class="text-sky-300">assets/art/</span> characters, tilesets, props, comics</div>
+            <div><span class="text-sky-300">assets/audio/</span> music, sfx</div>
+            <div><span class="text-violet-300">resources/</span> item_data.gd + piezas .tres</div>
+            <div><span class="text-violet-300">dialogues/</span> bitácoras (.dialogue)</div>
+            <div><span class="text-emerald-300">scenes/</span> player, interactables, ui, chapters</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3.5 space-y-2 text-slate-300">
+            <p class="text-emerald-300 font-semibold text-[11px] uppercase tracking-wider mb-1">Cómo compartir cambios en GitHub</p>
+            <p class="leading-relaxed">Suban este archivo como <code>index.html</code> a un repositorio de GitHub y activen <strong>Settings → Pages</strong>.</p>
+            <p class="leading-relaxed">Cada edición se guarda automático en el navegador. Cuando quieran pasarse avances, usen <strong>Exportar</strong> arriba a la derecha e <strong>Importar</strong> el archivo JSON.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Tarea -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-[#11182c] p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="taskModalTitle" class="text-sm font-bold text-white">Editar tarea</h3>
+        <button id="closeTaskModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">¿Qué hay que hacer?</label>
+          <input id="mTaskTitle" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Detalle breve</label>
+          <textarea id="mTaskDesc" rows="2" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Etapa</label>
+            <select id="mTaskPhase" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-sky-400 focus:outline-none">
+              <option value="p1">1. Diseño</option>
+              <option value="p2">2. Prototipo</option>
+              <option value="p3">3. Biomas y Arte</option>
+              <option value="p4">4. Cierre</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Semanas estimadas</label>
+            <input id="mTaskWeek" type="text" placeholder="Ej: S1–S2" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Notas</label>
+          <textarea id="mTaskNotes" rows="2" placeholder="Anotá acuerdos, links o ideas..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button id="mTaskDelete" type="button" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition">Eliminar</button>
+        <div class="flex gap-2">
+          <button id="mTaskCancel" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 transition">Cancelar</button>
+          <button id="mTaskSave" type="button" class="rounded-lg bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Bioma -->
+  <div id="biomeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-[#11182c] p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Editar bioma</h3>
+        <button id="closeBiomeModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nombre</label>
+          <input id="mBiomeName" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Supervivencia ligera</label>
+          <input id="mBiomeHazard" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Pieza / objetivo de la zona</label>
+          <input id="mBiomePart" type="text" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Lore y pista al siguiente bioma</label>
+          <textarea id="mBiomeLore" rows="3" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="mBiomeCancel" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 transition">Cancelar</button>
+        <button id="mBiomeSave" type="button" class="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#11182c] p-5 shadow-2xl space-y-4">
+      <h3 class="text-sm font-bold text-white">¿Restaurar plan original?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">Se van a borrar los cambios guardados en este navegador. Si querés conservar una copia, exportá primero el JSON.</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 transition">Cancelar</button>
+        <button id="confirmResetBtn" type="button" class="rounded-lg bg-rose-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-400 transition">Restaurar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-medium text-white opacity-0 shadow-xl transition-opacity duration-200"></div>
+
+  <script>
+    const STORAGE_KEY = 'godot_roadmap_simple_v2';
+
+    const PHASES = [
+      { id: 'p1', num: '1', name: 'Diseño y base', weeks: 'Semanas 1–3', subtitle: 'Definir historia, estilo 3/4 y preparar el proyecto en Godot.', color: '#38bdf8' },
+      { id: 'p2', num: '2', name: 'Prototipo jugable (Bioma 1)', weeks: 'Semanas 4–7', subtitle: 'Hacer que el primer bioma se pueda jugar entero antes de sumar el resto.', color: '#f59e0b' },
+      { id: 'p3', num: '3', name: 'Biomas 2, 3, 4 y arte final', weeks: 'Semanas 8–13', subtitle: 'Expandir el mapa, sumar textos, supervivencia ligera y viñetas de cómic.', color: '#a78bfa' },
+      { id: 'p4', num: '4', name: 'Pulido y lanzamiento', weeks: 'Semanas 14–16', subtitle: 'Menú, sonido, pruebas con amigos y exportación final.', color: '#10b981' }
+    ];
+
+    const DEFAULT_STATE = {
+      tasks: [
+        { id: 't1', phase: 'p1', week: 'S1', done: false, title: 'Armar un mini-GDD de 1–2 páginas', desc: 'Definir objetivo, controles, los 4 biomas y cómo cierra el final abierto.', notes: '' },
+        { id: 't2', phase: 'p1', week: 'S1–S2', done: false, title: 'Escribir escaleta y lore ancestral', desc: 'Resumen de las 2 civilizaciones galácticas y qué pista deja cada nave caída.', notes: '' },
+        { id: 't3', phase: 'p1', week: 'S2', done: false, title: 'Definir paleta, estilo 3/4 y bocetos', desc: 'Apariencia del protagonista (opción hombre/mujer) y primera nave estrellada.', notes: '' },
+        { id: 't4', phase: 'p1', week: 'S3', done: false, title: 'Crear proyecto Godot 4 y subir a GitHub', desc: 'Descomprimir el ZIP con la estructura res:// y armar el repositorio.', notes: '' },
+
+        { id: 't5', phase: 'p2', week: 'S4', done: false, title: 'Movimiento 3/4, cámara y Y-Sort', desc: 'Caminar con placeholders y colisión chiquita en los pies.', notes: '' },
+        { id: 't6', phase: 'p2', week: 'S5', done: false, title: 'Interacción, diálogos e ítems (.tres)', desc: 'Leer bitácoras con Dialogue Manager y recoger piezas como Resources.', notes: '' },
+        { id: 't7', phase: 'p2', week: 'S5–S6', done: false, title: 'Escena de viñetas de cómic', desc: 'Pantalla de ilustraciones con texto y fade para intros y recuerdos.', notes: '' },
+        { id: 't8', phase: 'p2', week: 'S6', done: false, title: 'Cambio de escena y guardado básico', desc: 'Dejar listos GameState, SceneManager y SaveManager.', notes: '' },
+        { id: 't9', phase: 'p2', week: 'S7', done: false, title: 'Cerrar Bioma 1 completo (Vertical Slice)', desc: 'Validar que explorar, resolver el puzzle y leer el lore sea entretenido.', notes: '' },
+
+        { id: 't10', phase: 'p3', week: 'S8–S9', done: false, title: 'Textos finales y bitácoras en .dialogue', desc: 'Listos para cargar directo en la carpeta dialogues/.', notes: '' },
+        { id: 't11', phase: 'p3', week: 'S9–S11', done: false, title: 'Construir Biomas 2, 3 y 4', desc: 'Usar TileMapLayer y guiar con humo, cables y luces en el mapa.', notes: '' },
+        { id: 't12', phase: 'p3', week: 'S10', done: false, title: 'Supervivencia ligera reutilizable', desc: 'Una sola barra reactiva al ambiente (zona de peligro / zona segura).', notes: '' },
+        { id: 't13', phase: 'p3', week: 'S11–S13', done: false, title: 'Arte final, animaciones y viñetas', desc: 'Sprites en 4 direcciones (hombre/mujer), naves, props y paneles de cómic.', notes: '' },
+
+        { id: 't14', phase: 'p4', week: 'S14', done: false, title: 'Menú, selector de personaje y pausa', desc: 'Conectar el cambio visual hombre/mujer y el cierre del juego.', notes: '' },
+        { id: 't15', phase: 'p4', week: 'S14–S15', done: false, title: 'Música de ambiente y efectos (SFX)', desc: 'Pasos, interacción, recoger pieza y alertas.', notes: '' },
+        { id: 't16', phase: 'p4', week: 'S15', done: false, title: 'Playtesting con 3 o 4 amigos', desc: 'Ver si entienden adónde ir y si los puzzles resultan claros.', notes: '' },
+        { id: 't17', phase: 'p4', week: 'S16', done: false, title: 'Arreglar errores y exportar', desc: 'Versión jugable para PC o subir gratis a itch.io.', notes: '' }
+      ],
+      biomes: [
+        { id: 'b1', name: '1. Zona de impacto', subtitle: 'Llanura / cráter', hazard: 'Sin peligro (tutorial seguro)', part: 'Módulo de comunicaciones', lore: 'Tu nave cae tras el ataque. El primer registro muestra que hay más restos en el planeta y señala el bosque.', color: '#f59e0b' },
+        { id: 'b2', name: '2. Bosque cristalino o fúngico', subtitle: 'Esporas / aire tóxico', hazard: 'Oxígeno baja fuera de la sombra', part: 'Núcleo de energía', lore: 'Restos de la Civilización A. Revela cómo empezó la batalla ancestral.', color: '#10b981' },
+        { id: 'b3', name: '3. Desierto de ceniza o salar', subtitle: 'Calor / tormentas', hazard: 'Refugiarse en ruinas', part: 'Acoplador de propulsión', lore: 'Nave de la Civilización B. Muestra la otra versión del conflicto y guía a las ruinas finales.', color: '#f43f5e' },
+        { id: 'b4', name: '4. Glaciar o ruinas orbitales', subtitle: 'Cierre / despegue', hazard: 'Frío extremo (encender balizas térmicas)', part: 'Baliza de salto', lore: 'Revelación final de la batalla y despegue con final abierto.', color: '#38bdf8' }
+      ],
+      notes: [
+        { id: 'n1', title: 'Alcance del proyecto', date: '30/12/2026', body: 'Juego corto de 30–45 minutos, vista 2D top-down 3/4 estilo Pokémon GBA, con viñetas de cómic para cinemáticas y dificultad tranquila.' }
+      ]
+    };
+
+    let state = loadState();
+    let expandedPhases = new Set(['p1', 'p2']);
+    let editingTaskId = null;
+    let editingBiomeId = null;
+    let chartPhases = null;
+    let chartOverview = null;
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.tasks) && Array.isArray(parsed.biomes) && Array.isArray(parsed.notes)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return clone(DEFAULT_STATE);
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function renderChartsAndSummary() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.done).length;
+      const pending = total - done;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('summaryPercent').textContent = `${pct}%`;
+      document.getElementById('summaryCounts').textContent = `${done} de ${total} tareas listas · Objetivo: juego corto de 30–45 min`;
+      document.getElementById('summaryBar').style.width = `${pct}%`;
+
+      if (typeof Chart === 'undefined') return;
+
+      const phaseLabels = PHASES.map(p => `${p.num}. ${p.name.split(' ')[0]}`);
+      const phaseDone = PHASES.map(p => state.tasks.filter(t => t.phase === p.id && t.done).length);
+      const phasePending = PHASES.map(p => state.tasks.filter(t => t.phase === p.id && !t.done).length);
+
+      const ctxP = document.getElementById('chartPhases').getContext('2d');
+      if (chartPhases) chartPhases.destroy();
+      chartPhases = new Chart(ctxP, {
+        type: 'bar',
+        data: {
+          labels: phaseLabels,
+          datasets: [
+            { label: 'Listas', data: phaseDone, backgroundColor: '#10b981', borderRadius: 6, barThickness: 22 },
+            { label: 'Pendientes', data: phasePending, backgroundColor: '#1e293b', borderRadius: 6, barThickness: 22 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, boxWidth: 10 } } },
+          scales: {
+            x: { stacked: true, ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      const ctxO = document.getElementById('chartOverview').getContext('2d');
+      if (chartOverview) chartOverview.destroy();
+      chartOverview = new Chart(ctxO, {
+        type: 'doughnut',
+        data: {
+          labels: ['Listas', 'Pendientes'],
+          datasets: [{
+            data: total ? [done, pending] : [0, 1],
+            backgroundColor: ['#38bdf8', '#1e293b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, boxWidth: 10 } } }
+        }
+      });
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineContainer');
+      container.innerHTML = PHASES.map(phase => {
+        const tasks = state.tasks.filter(t => t.phase === phase.id);
+        const doneCount = tasks.filter(t => t.done).length;
+        const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+        const isOpen = expandedPhases.has(phase.id);
+        const allDone = tasks.length > 0 && doneCount === tasks.length;
+
+        return `
+          <div class="step-item relative flex gap-3 sm:gap-4">
+            <div class="step-line relative shrink-0 pt-1">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-bold shadow-sm transition"
+                   style="border-color:${allDone ? '#10b981' : phase.color}; background:${allDone ? 'rgba(16,185,129,0.18)' : 'rgba(17,24,44,1)'}; color:${allDone ? '#34d399' : phase.color}">
+                ${allDone ? '<i data-lucide="check" class="h-4 w-4"></i>' : phase.num}
+              </div>
+            </div>
+
+            <div class="phase-card surface flex-1 min-w-0 rounded-2xl overflow-hidden transition ${isOpen ? 'expanded' : ''}">
+              <button type="button" data-phase-toggle="${phase.id}" class="w-full text-left px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-800/30 transition">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="text-sm font-bold text-white">${escapeHtml(phase.name)}</h4>
+                    <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">${escapeHtml(phase.weeks)}</span>
+                  </div>
+                  <p class="mt-0.5 text-xs text-slate-400">${escapeHtml(phase.subtitle)}</p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <div class="text-right">
+                    <p class="text-xs font-semibold text-slate-200">${doneCount} / ${tasks.length}</p>
+                    <div class="mt-1 h-1.5 w-16 rounded-full bg-slate-800 overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${allDone ? '#10b981' : phase.color}"></div>
+                    </div>
+                  </div>
+                  <i data-lucide="chevron-down" class="chevron-icon h-4 w-4 text-slate-400 transition-transform duration-200"></i>
+                </div>
+              </button>
+
+              ${isOpen ? `
+                <div class="border-t border-slate-800/80 divide-y divide-slate-800/60 bg-slate-950/30">
+                  ${tasks.length ? tasks.map(t => `
+                    <div class="flex items-start gap-3 px-4 py-3 sm:px-5 hover:bg-slate-800/20 transition ${t.done ? 'opacity-60' : ''}">
+                      <input type="checkbox" data-toggle-task="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''} class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-600 bg-slate-950 accent-emerald-400" />
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-xs sm:text-[13px] font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(t.title)}</span>
+                          ${t.week ? `<span class="text-[10px] text-slate-500 font-mono">${escapeHtml(t.week)}</span>` : ''}
+                        </div>
+                        ${t.desc ? `<p class="mt-0.5 text-[11px] text-slate-400 leading-relaxed">${escapeHtml(t.desc)}</p>` : ''}
+                        ${t.notes ? `<p class="mt-1.5 text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1 inline-block">${escapeHtml(t.notes)}</p>` : ''}
+                      </div>
+                      <button type="button" data-edit-task="${escapeHtml(t.id)}" class="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-slate-800 hover:text-sky-300 transition" title="Editar o anotar">
+                        <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                      </button>
+                    </div>
+                  `).join('') : `<div class="px-5 py-4 text-xs text-slate-500">Sin tareas en esta etapa todavía.</div>`}
+                  <div class="px-4 py-2.5 sm:px-5">
+                    <button type="button" data-add-phase="${phase.id}" class="inline-flex items-center gap-1 text-[11px] font-medium text-sky-400 hover:text-sky-300 transition">
+                      <i data-lucide="plus" class="h-3 w-3"></i> Sumar tarea a esta etapa
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-phase-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.phaseToggle;
+          if (expandedPhases.has(id)) expandedPhases.delete(id);
+          else expandedPhases.add(id);
+          renderTimeline();
+        });
+      });
+
+      container.querySelectorAll('[data-toggle-task]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const task = state.tasks.find(t => t.id === cb.dataset.toggleTask);
+          if (task) {
+            task.done = cb.checked;
+            saveState();
+            renderChartsAndSummary();
+            renderTimeline();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-edit-task]').forEach(btn => {
+        btn.addEventListener('click', () => openTaskModal(btn.dataset.editTask));
+      });
+
+      container.querySelectorAll('[data-add-phase]').forEach(btn => {
+        btn.addEventListener('click', () => openTaskModal(null, btn.dataset.addPhase));
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderBiomes() {
+      const container = document.getElementById('biomesContainer');
+      container.innerHTML = state.biomes.map((b, idx) => `
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-950/50 p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold text-sm" style="background:${b.color}20; color:${b.color}; border:1px solid ${b.color}55">
+            ${idx + 1}
+          </div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-white">${escapeHtml(b.name)}</h3>
+              <span class="text-[11px] text-slate-400">· ${escapeHtml(b.subtitle)}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(b.lore)}</p>
+            <div class="flex flex-wrap gap-2 pt-1.5 text-[11px]">
+              <span class="rounded-md bg-slate-800/90 px-2 py-0.5 text-slate-300"><strong>Peligro:</strong> ${escapeHtml(b.hazard)}</span>
+              <span class="rounded-md bg-slate-800/90 px-2 py-0.5 text-slate-300"><strong>Pieza:</strong> ${escapeHtml(b.part)}</span>
+            </div>
+          </div>
+          <button type="button" data-edit-biome="${escapeHtml(b.id)}" class="self-start sm:self-center shrink-0 rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-400 hover:border-amber-400/50 hover:text-amber-300 transition" title="Editar bioma">
+            <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-edit-biome]').forEach(btn => {
+        btn.addEventListener('click', () => openBiomeModal(btn.dataset.editBiome));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notesList');
+      if (!state.notes.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 md:col-span-2">Todavía no hay notas cargadas.</p>`;
+        return;
+      }
+      list.innerHTML = state.notes.map(n => `
+        <div class="rounded-xl border border-slate-800/90 bg-slate-950/50 p-4 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-xs font-bold text-white">${escapeHtml(n.title)}</h3>
+              <button type="button" data-del-note="${escapeHtml(n.id)}" class="text-slate-500 hover:text-rose-400 transition" title="Eliminar nota">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">${escapeHtml(n.body)}</p>
+          </div>
+          <span class="text-[10px] text-slate-500 pt-1">${escapeHtml(n.date)}</span>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-del-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.notes = state.notes.filter(x => x.id !== btn.dataset.delNote);
+          saveState();
+          renderNotes();
+          showToast('Nota eliminada');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Task Modal
+    function openTaskModal(id, defaultPhase = 'p1') {
+      editingTaskId = id;
+      const modal = document.getElementById('taskModal');
+      const delBtn = document.getElementById('mTaskDelete');
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('taskModalTitle').textContent = 'Editar tarea';
+        document.getElementById('mTaskTitle').value = t.title;
+        document.getElementById('mTaskDesc').value = t.desc || '';
+        document.getElementById('mTaskPhase').value = t.phase;
+        document.getElementById('mTaskWeek').value = t.week || '';
+        document.getElementById('mTaskNotes').value = t.notes || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('taskModalTitle').textContent = 'Nueva tarea';
+        document.getElementById('mTaskTitle').value = '';
+        document.getElementById('mTaskDesc').value = '';
+        document.getElementById('mTaskPhase').value = defaultPhase;
+        document.getElementById('mTaskWeek').value = '';
+        document.getElementById('mTaskNotes').value = '';
+        delBtn.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTaskModal() {
+      const modal = document.getElementById('taskModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingTaskId = null;
+    }
+
+    // Biome Modal
+    function openBiomeModal(id) {
+      const b = state.biomes.find(x => x.id === id);
+      if (!b) return;
+      editingBiomeId = id;
+      document.getElementById('mBiomeName').value = b.name;
+      document.getElementById('mBiomeHazard').value = b.hazard;
+      document.getElementById('mBiomePart').value = b.part;
+      document.getElementById('mBiomeLore').value = b.lore;
+      const modal = document.getElementById('biomeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBiomeModal() {
+      const modal = document.getElementById('biomeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingBiomeId = null;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.classList.add('text-slate-400');
+        });
+        btn.classList.add('active');
+        btn.classList.remove('text-slate-400');
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+        document.getElementById(`view-${target}`).classList.remove('hidden');
+        if (target === 'roadmap') renderChartsAndSummary();
+      });
+    });
+
+    // Buttons
+    document.getElementById('btnAddTask').addEventListener('click', () => openTaskModal(null, 'p1'));
+    document.getElementById('btnExpandAll').addEventListener('click', () => {
+      PHASES.forEach(p => expandedPhases.add(p.id));
+      renderTimeline();
+    });
+    document.getElementById('btnCollapseAll').addEventListener('click', () => {
+      expandedPhases.clear();
+      renderTimeline();
+    });
+
+    // Task modal events
+    document.getElementById('closeTaskModal').addEventListener('click', closeTaskModal);
+    document.getElementById('mTaskCancel').addEventListener('click', closeTaskModal);
+    document.getElementById('mTaskSave').addEventListener('click', () => {
+      const title = document.getElementById('mTaskTitle').value.trim();
+      if (!title) { showToast('Escribí un título para la tarea'); return; }
+      const phase = document.getElementById('mTaskPhase').value;
+      const payload = {
+        title,
+        desc: document.getElementById('mTaskDesc').value.trim(),
+        phase,
+        week: document.getElementById('mTaskWeek').value.trim(),
+        notes: document.getElementById('mTaskNotes').value.trim()
+      };
+      if (editingTaskId) {
+        const t = state.tasks.find(x => x.id === editingTaskId);
+        if (t) Object.assign(t, payload);
+        showToast('Tarea actualizada');
+      } else {
+        state.tasks.push({ id: 't' + Date.now(), done: false, ...payload });
+        expandedPhases.add(phase);
+        showToast('Tarea agregada');
+      }
+      saveState();
+      renderChartsAndSummary();
+      renderTimeline();
+      closeTaskModal();
+    });
+    document.getElementById('mTaskDelete').addEventListener('click', () => {
+      if (!editingTaskId) return;
+      state.tasks = state.tasks.filter(x => x.id !== editingTaskId);
+      saveState();
+      renderChartsAndSummary();
+      renderTimeline();
+      closeTaskModal();
+      showToast('Tarea eliminada');
+    });
+
+    // Biome modal events
+    document.getElementById('closeBiomeModal').addEventListener('click', closeBiomeModal);
+    document.getElementById('mBiomeCancel').addEventListener('click', closeBiomeModal);
+    document.getElementById('mBiomeSave').addEventListener('click', () => {
+      const b = state.biomes.find(x => x.id === editingBiomeId);
+      if (!b) return;
+      b.name = document.getElementById('mBiomeName').value.trim() || b.name;
+      b.hazard = document.getElementById('mBiomeHazard').value.trim();
+      b.part = document.getElementById('mBiomePart').value.trim();
+      b.lore = document.getElementById('mBiomeLore').value.trim();
+      saveState();
+      renderBiomes();
+      closeBiomeModal();
+      showToast('Bioma guardado');
+    });
+
+    // Notes events
+    document.getElementById('btnAddNote').addEventListener('click', () => {
+      const title = document.getElementById('noteTitle').value.trim();
+      const body = document.getElementById('noteBody').value.trim();
+      if (!title || !body) { showToast('Completá título y texto'); return; }
+      const d = new Date();
+      const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      state.notes.unshift({ id: 'n' + Date.now(), title, body, date: dateStr });
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteBody').value = '';
+      saveState();
+      renderNotes();
+      showToast('Nota guardada');
+    });
+
+    // Export / Import / Reset
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'roadmap_proyecto.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON exportado');
+    });
+
+    document.getElementById('btnImportJson').addEventListener('click', () => {
+      document.getElementById('fileImportInput').click();
+    });
+
+    document.getElementById('fileImportInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed.tasks) || !Array.isArray(parsed.biomes) || !Array.isArray(parsed.notes)) {
+            throw new Error('Formato inválido');
+          }
+          state = parsed;
+          saveState();
+          renderChartsAndSummary();
+          renderTimeline();
+          renderBiomes();
+          renderNotes();
+          showToast('Plan importado');
+        } catch (err) {
+          showToast('Archivo JSON inválido');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('btnResetData').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state = clone(DEFAULT_STATE);
+      saveState();
+      renderChartsAndSummary();
+      renderTimeline();
+      renderBiomes();
+      renderNotes();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      showToast('Plan restaurado');
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChartsAndSummary();
+      renderTimeline();
+      renderBiomes();
+      renderNotes();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
