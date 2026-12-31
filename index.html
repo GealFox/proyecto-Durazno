@@ -100,6 +100,10 @@
         </div>
 
         <div class="flex items-center gap-1.5">
+          <button id="btnSyncSettings" type="button" title="Sincronización en la nube (Google Sheets)" class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#3d2e2f] bg-[#221a1d] px-2.5 py-1.5 text-xs font-semibold text-amber-100 hover:border-emerald-400 hover:text-emerald-300 transition">
+            <span id="syncDot" class="h-2 w-2 rounded-full bg-stone-500"></span>
+            <span id="syncLabel" class="hidden sm:inline">Local</span>
+          </button>
           <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#3d2e2f] bg-[#221a1d] px-2.5 py-1.5 text-xs font-semibold text-amber-100 hover:border-cyan-400 hover:text-cyan-300 transition">
             <i data-lucide="download" class="h-3.5 w-3.5"></i>
             <span class="hidden sm:inline">Exportar</span>
@@ -367,11 +371,42 @@
     </div>
   </div>
 
+  <!-- Modal: Sync Google Apps Script -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="comic-panel w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-bold text-amber-50 flex items-center gap-2">
+          <i data-lucide="cloud" class="h-4 w-4 text-emerald-400"></i> Sincronizar con Google Sheets
+        </h3>
+        <button id="closeSyncModal" type="button" class="text-stone-400 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <p class="text-xs text-stone-300 leading-relaxed">
+        Pegá la URL de tu aplicación web de <strong>Google Apps Script</strong> (la que termina en <code>/exec</code>). Cada cambio se guarda automático en tu hoja de cálculo y los dos ven la misma versión.
+      </p>
+      <div class="space-y-2">
+        <label class="block text-[11px] text-stone-400">URL del Web App (Apps Script)</label>
+        <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3 py-2 text-xs text-white font-mono focus:border-emerald-400 focus:outline-none" />
+        <p id="syncStatusText" class="text-[11px] text-stone-400">Estado: solo guardado local en este navegador.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="btnSyncClear" type="button" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition">Desconectar</button>
+        <div class="flex gap-2">
+          <button id="btnSyncNow" type="button" class="rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">Sincronizar ahora</button>
+          <button id="btnSyncSave" type="button" class="comic-btn rounded-lg bg-emerald-400 px-4 py-1.5 text-xs font-bold text-[#0b1912] hover:bg-emerald-300">Guardar URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border-2 border-amber-400/60 bg-[#1b1518] px-4 py-2 text-xs font-semibold text-amber-100 opacity-0 shadow-xl transition-opacity duration-200"></div>
 
   <script>
     const STORAGE_KEY = 'godot_bitacora_comic_v3';
+    const SYNC_URL_KEY = 'godot_bitacora_sync_url_v1';
+    // OPCIONAL: Pegá acá tu URL de Google Apps Script (/exec) antes de subir a Vercel
+    // para que tu amigo ya entre conectado sin tener que pegarla.
+    const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycby9wXx1NGYxTGJrAHiWgfdv_5GQSP5X-6WoiP728GmDBkuvRyCaksgx0kmZ84q7fVUh1w/exec';
 
     const PHASES = [
       { id: 'p1', num: '01', name: 'Diseño y base', weeks: 'Semanas 1–3', subtitle: 'Definir historia, estilo 3/4 y preparar el proyecto en Godot.', color: '#22d3ee' },
@@ -436,8 +471,102 @@
       return clone(DEFAULT_STATE);
     }
 
+    let syncPushTimer = null;
+
+    function getSyncUrl() {
+      try {
+        const saved = localStorage.getItem(SYNC_URL_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (e) {}
+      return (DEFAULT_SYNC_URL || '').trim();
+    }
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const detail = document.getElementById('syncStatusText');
+      if (!dot || !label) return;
+      const styles = {
+        local: ['bg-stone-500', 'Local'],
+        syncing: ['bg-amber-400 animate-pulse', 'Guardando...'],
+        ok: ['bg-emerald-400', 'Nube OK'],
+        error: ['bg-rose-400', 'Error sync']
+      };
+      const [cls, txt] = styles[mode] || styles.local;
+      dot.className = 'h-2 w-2 rounded-full ' + cls;
+      label.textContent = txt;
+      if (detail && text) detail.textContent = text;
+    }
+
+    function applyCloudData(parsed) {
+      if (!parsed || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.biomes) || !Array.isArray(parsed.notes)) {
+        return false;
+      }
+      state = parsed;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderChartsAndSummary();
+      renderTimeline();
+      renderBiomes();
+      renderNotes();
+      return true;
+    }
+
+    async function pullFromCloud(silent = false) {
+      const url = getSyncUrl();
+      if (!url) { setSyncStatus('local', 'Estado: solo guardado local en este navegador.'); return; }
+      setSyncStatus('syncing', 'Descargando datos desde Google Sheets...');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json && json.empty) {
+          await pushToCloud(true);
+          return;
+        }
+        const payload = json && json.data ? json.data : json;
+        if (applyCloudData(payload)) {
+          const ts = json.updatedAt ? ` (${json.updatedAt})` : '';
+          setSyncStatus('ok', `Sincronizado con Google Sheets${ts}.`);
+          if (!silent) showToast('Datos actualizados desde la nube');
+        } else {
+          setSyncStatus('ok', 'Conectado. Hoja vacía o lista para guardar.');
+        }
+      } catch (err) {
+        setSyncStatus('error', 'No se pudo conectar con la URL de Apps Script.');
+        if (!silent) showToast('Error al sincronizar con la nube');
+      }
+    }
+
+    async function pushToCloud(silent = true) {
+      const url = getSyncUrl();
+      if (!url) return;
+      setSyncStatus('syncing', 'Guardando cambios en Google Sheets...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        setSyncStatus('ok', `Guardado en la nube a las ${hh}:${mm}.`);
+        if (!silent) showToast('Guardado en Google Sheets');
+      } catch (err) {
+        setSyncStatus('error', 'No se pudo guardar en la nube. Revisá la URL y permisos.');
+        if (!silent) showToast('Error al guardar en la nube');
+      }
+    }
+
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (getSyncUrl()) {
+        clearTimeout(syncPushTimer);
+        setSyncStatus('syncing', 'Cambios pendientes de subir...');
+        syncPushTimer = setTimeout(() => pushToCloud(true), 600);
+      }
     }
 
     function escapeHtml(s) {
@@ -890,6 +1019,45 @@
       showToast('Plan restaurado');
     });
 
+    // Sync Modal Events
+    const syncModal = document.getElementById('syncModal');
+    function openSyncModal() {
+      document.getElementById('syncUrlInput').value = getSyncUrl();
+      syncModal.classList.remove('hidden');
+      syncModal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeSyncModal() {
+      syncModal.classList.add('hidden');
+      syncModal.classList.remove('flex');
+    }
+    document.getElementById('btnSyncSettings').addEventListener('click', openSyncModal);
+    document.getElementById('closeSyncModal').addEventListener('click', closeSyncModal);
+    document.getElementById('btnSyncSave').addEventListener('click', async () => {
+      const val = document.getElementById('syncUrlInput').value.trim();
+      if (!val || !val.startsWith('https://')) {
+        showToast('Ingresá una URL https:// válida de Apps Script');
+        return;
+      }
+      try { localStorage.setItem(SYNC_URL_KEY, val); } catch (e) {}
+      showToast('URL guardada. Sincronizando...');
+      await pullFromCloud(false);
+    });
+    document.getElementById('btnSyncNow').addEventListener('click', async () => {
+      const val = document.getElementById('syncUrlInput').value.trim();
+      if (val && val.startsWith('https://')) {
+        try { localStorage.setItem(SYNC_URL_KEY, val); } catch (e) {}
+      }
+      if (!getSyncUrl()) { showToast('Pegá primero la URL del Web App'); return; }
+      await pullFromCloud(false);
+    });
+    document.getElementById('btnSyncClear').addEventListener('click', () => {
+      try { localStorage.removeItem(SYNC_URL_KEY); } catch (e) {}
+      document.getElementById('syncUrlInput').value = '';
+      setSyncStatus('local', 'Estado: solo guardado local en este navegador.');
+      showToast('Desconectado de la nube');
+    });
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       renderChartsAndSummary();
@@ -897,6 +1065,7 @@
       renderBiomes();
       renderNotes();
       if (window.lucide) lucide.createIcons();
+      if (getSyncUrl()) pullFromCloud(true);
     });
   </script>
 </body>
