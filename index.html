@@ -637,6 +637,61 @@
       try { localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(Array.from(setObj).slice(-60))); } catch (e) {}
     }
 
+    const PUSH_ENDPOINT_KEY = 'bitacora_push_endpoint_v1';
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function subscribeToWebPush() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return { ok: false, reason: 'no-support' };
+      if (!location.protocol.startsWith('http')) return { ok: false, reason: 'not-http' };
+      try {
+        const keyRes = await fetch('/api/vapid-public-key');
+        if (!keyRes.ok) return { ok: false, reason: 'no-vapid' };
+        const { publicKey } = await keyRes.json();
+        if (!publicKey) return { ok: false, reason: 'no-vapid' };
+
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(publicKey)
+          });
+        }
+        const subJson = sub.toJSON();
+        const saveRes = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: subJson })
+        });
+        if (!saveRes.ok) return { ok: false, reason: 'save-failed' };
+        try { localStorage.setItem(PUSH_ENDPOINT_KEY, subJson.endpoint || ''); } catch (e) {}
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, reason: 'error' };
+      }
+    }
+
+    function sendWebPushToOthers(title, body) {
+      if (!location.protocol.startsWith('http')) return;
+      let senderEndpoint = '';
+      try { senderEndpoint = localStorage.getItem(PUSH_ENDPOINT_KEY) || ''; } catch (e) {}
+      fetch('/api/send-push', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body, senderEndpoint, url: './' })
+      }).catch(() => {});
+    }
+
     function logActivity(type, text) {
       if (!Array.isArray(state.activity)) state.activity = [];
       const d = new Date();
@@ -649,6 +704,10 @@
       seen.add(id);
       saveSeenNotifIds(seen);
       renderNotifications();
+      // Enviar notificación Web Push real al resto de dispositivos suscriptos
+      if (type !== 'sistema') {
+        sendWebPushToOthers('Bitácora de Misión', text);
+      }
     }
 
     function updateNotifPermissionUI() {
@@ -1245,15 +1304,25 @@
     document.getElementById('btnEnableNotif').addEventListener('click', async () => {
       if (!('Notification' in window)) return;
       if (Notification.permission === 'granted') {
+        const pushRes = await subscribeToWebPush();
         triggerDeviceNotification('Bitácora de Misión', 'Las notificaciones están funcionando.');
-        showToast('Notificación de prueba enviada');
+        if (pushRes.ok) {
+          showToast('Push en segundo plano activo y probado');
+        } else {
+          showToast('Alerta local enviada (falta VAPID en Vercel para push cerrado)');
+        }
         return;
       }
       try {
         const res = await Notification.requestPermission();
         updateNotifPermissionUI();
         if (res === 'granted') {
-          showToast('Notificaciones activadas');
+          const pushRes = await subscribeToWebPush();
+          if (pushRes.ok) {
+            showToast('Notificaciones push activadas');
+          } else {
+            showToast('Alertas activadas (push cerrado requiere VAPID en Vercel)');
+          }
           triggerDeviceNotification('Bitácora de Misión', 'Te vamos a avisar cuando haya novedades.');
         }
       } catch (e) {}
@@ -1282,7 +1351,13 @@
       updateNotifPermissionUI();
       if (window.lucide) lucide.createIcons();
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {}
+        try {
+          navigator.serviceWorker.register('./sw.js').then(() => {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              subscribeToWebPush().catch(() => {});
+            }
+          }).catch(() => {});
+        } catch (e) {}
       }
       if (getSyncUrl()) {
         pullFromCloud(true);
