@@ -559,9 +559,6 @@
       renderNotes();
       renderNotifications();
       const brandNew = parsed.activity.filter(a => !prevIds.has(a.id) && !getSeenNotifIds().has(a.id));
-      if (brandNew.length && prevIds.size > 0) {
-        triggerDeviceNotification('Bitácora de Misión', brandNew[0].text);
-      }
       return true;
     }
 
