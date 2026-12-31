@@ -129,7 +129,7 @@
         </div>
       </div>
 
-      <!-- 3 Clean Tabs -->
+      <!-- 4 Clean Tabs -->
       <nav class="mt-3 flex gap-2 overflow-x-auto pb-0.5" aria-label="Vistas">
         <button type="button" data-tab="roadmap" class="tab-btn active shrink-0 inline-flex items-center gap-1.5 rounded-xl border-2 border-transparent px-3.5 py-1.5 text-xs font-bold transition">
           <i data-lucide="milestone" class="h-3.5 w-3.5"></i> Ruta & Progreso
@@ -139,6 +139,9 @@
         </button>
         <button type="button" data-tab="notas" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-xl border-2 border-transparent px-3.5 py-1.5 text-xs font-bold text-stone-300 hover:text-amber-200 hover:bg-[#221a1d] transition">
           <i data-lucide="notebook-pen" class="h-3.5 w-3.5"></i> Notas & Godot
+        </button>
+        <button type="button" data-tab="propuestas" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-xl border-2 border-transparent px-3.5 py-1.5 text-xs font-bold text-stone-300 hover:text-amber-200 hover:bg-[#221a1d] transition">
+          <i data-lucide="lightbulb" class="h-3.5 w-3.5"></i> Propuestas <span id="propuestasCount" class="hidden rounded-full bg-cyan-400 px-1.5 py-0.2 text-[10px] font-bold text-[#130f12]">0</span>
         </button>
       </nav>
     </div>
@@ -254,9 +257,10 @@
         <div class="space-y-2.5">
           <input id="noteTitle" type="text" placeholder="Título (ej. Pista oculta en la primera nave)" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3.5 py-2 text-xs text-amber-50 placeholder-stone-500 focus:border-amber-400 focus:outline-none" />
           <textarea id="noteBody" rows="3" placeholder="Escribí acá..." class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3.5 py-2 text-xs text-amber-50 placeholder-stone-500 focus:border-amber-400 focus:outline-none"></textarea>
-          <div class="flex justify-end">
+          <div class="flex justify-end gap-2">
+            <button id="btnCancelEditNote" type="button" class="hidden rounded-xl border-2 border-[#3d2e2f] px-3 py-2 text-xs font-semibold text-stone-300 hover:border-amber-400/60 transition">Cancelar</button>
             <button id="btnAddNote" type="button" class="comic-btn inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-[#130f12] hover:bg-amber-300">
-              <i data-lucide="plus" class="h-3.5 w-3.5"></i> Guardar nota
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i> <span id="btnAddNoteLabel">Guardar nota</span>
             </button>
           </div>
         </div>
@@ -289,6 +293,46 @@
       </div>
     </section>
 
+
+    <!-- VIEW 4: PROPUESTAS & DEBATE -->
+    <section id="view-propuestas" class="tab-view hidden fade-in space-y-5">
+      <div class="comic-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-amber-50">Mesa de propuestas</h2>
+            <p class="text-xs text-stone-400 mt-0.5">Dejá ideas, opciones para elegir y debatí cada una sin que se pierdan en el chat.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="authorNameInput" class="text-[11px] font-semibold text-stone-400 whitespace-nowrap">Tu nombre:</label>
+            <input id="authorNameInput" type="text" placeholder="Opcional" maxlength="24" class="w-28 rounded-lg border-2 border-[#3d2e2f] bg-[#120d10] px-2.5 py-1 text-xs text-amber-50 placeholder-stone-500 focus:border-cyan-400 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="rounded-xl border-2 border-[#3d2e2f] bg-[#140f12] p-4 space-y-2.5">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-cyan-300">
+            <i data-lucide="plus-circle" class="h-4 w-4"></i> Nueva propuesta
+          </div>
+          <input id="propTitle" type="text" placeholder="Título (ej: ¿Cómo se recarga el oxígeno?)" maxlength="100" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3.5 py-2 text-xs text-amber-50 placeholder-stone-500 focus:border-amber-400 focus:outline-none">
+          <textarea id="propDesc" rows="2" placeholder="Contá la idea o el contexto (opcional)" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3.5 py-2 text-xs text-amber-50 placeholder-stone-500 focus:border-amber-400 focus:outline-none"></textarea>
+          <textarea id="propOptions" rows="2" placeholder="Opciones para votar, una por línea (opcional — ej:&#10;Tanques descartables&#10;Estaciones en cada bioma)" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3.5 py-2 text-xs text-amber-50 placeholder-stone-500 focus:border-cyan-400 focus:outline-none"></textarea>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-stone-500">Al publicar se avisa por push al otro celu.</span>
+            <button id="btnAddProposal" type="button" class="comic-btn inline-flex items-center gap-1.5 rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-[#130f12] hover:bg-cyan-300">
+              <i data-lucide="send" class="h-3.5 w-3.5"></i> Publicar
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1" id="propFilters">
+          <button type="button" data-prop-filter="todas" class="prop-filter-btn rounded-lg border-2 border-amber-400 bg-amber-400/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition">Todas</button>
+          <button type="button" data-prop-filter="debate" class="prop-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-amber-400/50 transition">En debate</button>
+          <button type="button" data-prop-filter="aprobada" class="prop-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-emerald-400/50 transition">Aprobadas</button>
+          <button type="button" data-prop-filter="descartada" class="prop-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-rose-400/50 transition">Descartadas</button>
+        </div>
+
+        <div id="proposalsList" class="space-y-3 pt-1"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Modal: Tarea -->
@@ -490,6 +534,7 @@
       notes: [
         { id: 'n1', title: 'Alcance del proyecto', date: '30/12/2026', body: 'Juego corto de 30–45 minutos, vista 2D top-down 3/4 estilo Pokémon GBA, con viñetas de cómic para cinemáticas y dificultad tranquila.' }
       ],
+      proposals: [],
       activity: [
         { id: 'a_init', type: 'sistema', text: 'Bitácora iniciada y lista para el equipo.', ts: Date.now(), date: '30/12/2026' }
       ]
@@ -499,6 +544,10 @@
     let expandedPhases = new Set(['p1', 'p2']);
     let editingTaskId = null;
     let editingBiomeId = null;
+    let editingNoteId = null;
+    let proposalFilter = 'todas';
+    const AUTHOR_NAME_KEY = 'bitacora_author_v1';
+    const MY_VOTES_KEY = 'bitacora_my_votes_v1';
     let chartPhases = null;
     let chartOverview = null;
 
@@ -510,6 +559,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tasks) && Array.isArray(parsed.biomes) && Array.isArray(parsed.notes)) {
+            if (!Array.isArray(parsed.proposals)) parsed.proposals = [];
             if (!Array.isArray(parsed.activity)) parsed.activity = [];
             return parsed;
           }
@@ -551,14 +601,22 @@
       }
       const prevIds = new Set((state.activity || []).map(a => a.id));
       if (!Array.isArray(parsed.activity)) parsed.activity = [];
+      if (!Array.isArray(parsed.proposals)) parsed.proposals = [];
       state = parsed;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderChartsAndSummary();
       renderTimeline();
       renderBiomes();
       renderNotes();
+      renderProposals();
       renderNotifications();
+      // Evita duplicar la alerta cuando el celular ya tiene Web Push activo
       const brandNew = parsed.activity.filter(a => !prevIds.has(a.id) && !getSeenNotifIds().has(a.id));
+      let hasWebPush = false;
+      try { hasWebPush = !!localStorage.getItem(PUSH_ENDPOINT_KEY); } catch (e) {}
+      if (brandNew.length && prevIds.size > 0 && !hasWebPush) {
+        triggerDeviceNotification('Bitácora de Misión', brandNew[0].text);
+      }
       return true;
     }
 
@@ -761,6 +819,7 @@
       }
       const iconMap = {
         nota: ['message-square-plus', 'text-amber-300'],
+        propuesta: ['lightbulb', 'text-cyan-300'],
         tarea: ['check-circle-2', 'text-emerald-300'],
         bioma: ['map-pin', 'text-cyan-300'],
         sistema: ['radio', 'text-stone-400']
@@ -996,9 +1055,14 @@
           <div>
             <div class="flex items-start justify-between gap-2">
               <h3 class="font-display text-xs font-bold text-amber-100">${escapeHtml(n.title)}</h3>
-              <button type="button" data-del-note="${escapeHtml(n.id)}" class="text-stone-500 hover:text-rose-400 transition" title="Eliminar nota">
-                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-note="${escapeHtml(n.id)}" class="text-stone-500 hover:text-amber-300 transition" title="Editar nota">
+                  <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                </button>
+                <button type="button" data-del-note="${escapeHtml(n.id)}" class="text-stone-500 hover:text-rose-400 transition" title="Eliminar nota">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
             </div>
             <p class="mt-1.5 text-xs text-stone-300 leading-relaxed whitespace-pre-wrap">${escapeHtml(n.body)}</p>
           </div>
@@ -1006,8 +1070,26 @@
         </div>
       `).join('');
 
+      list.querySelectorAll('[data-edit-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const n = state.notes.find(x => x.id === btn.dataset.editNote);
+          if (!n) return;
+          editingNoteId = n.id;
+          document.getElementById('noteTitle').value = n.title;
+          document.getElementById('noteBody').value = n.body;
+          document.getElementById('btnAddNoteLabel').textContent = 'Actualizar nota';
+          document.getElementById('btnCancelEditNote').classList.remove('hidden');
+          document.getElementById('noteTitle').focus();
+        });
+      });
+
       list.querySelectorAll('[data-del-note]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (editingNoteId === btn.dataset.delNote) {
+            editingNoteId = null;
+            document.getElementById('btnAddNoteLabel').textContent = 'Guardar nota';
+            document.getElementById('btnCancelEditNote').classList.add('hidden');
+          }
           state.notes = state.notes.filter(x => x.id !== btn.dataset.delNote);
           saveState();
           renderNotes();
@@ -1158,19 +1240,317 @@
     });
 
     // Notes events
+    document.getElementById('btnCancelEditNote').addEventListener('click', () => {
+      editingNoteId = null;
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteBody').value = '';
+      document.getElementById('btnAddNoteLabel').textContent = 'Guardar nota';
+      document.getElementById('btnCancelEditNote').classList.add('hidden');
+    });
+
     document.getElementById('btnAddNote').addEventListener('click', () => {
       const title = document.getElementById('noteTitle').value.trim();
       const body = document.getElementById('noteBody').value.trim();
       if (!title || !body) { showToast('Completá título y texto'); return; }
       const d = new Date();
       const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-      state.notes.unshift({ id: 'n' + Date.now(), title, body, date: dateStr });
-      logActivity('nota', 'Nueva nota: ' + title);
+      if (editingNoteId) {
+        const idx = state.notes.findIndex(x => x.id === editingNoteId);
+        if (idx >= 0) {
+          state.notes[idx] = { ...state.notes[idx], title, body, date: dateStr };
+          logActivity('nota', 'Nota editada: ' + title);
+        }
+        editingNoteId = null;
+        document.getElementById('btnAddNoteLabel').textContent = 'Guardar nota';
+        document.getElementById('btnCancelEditNote').classList.add('hidden');
+        showToast('Nota actualizada');
+      } else {
+        state.notes.unshift({ id: 'n' + Date.now(), title, body, date: dateStr });
+        logActivity('nota', 'Nueva nota: ' + title);
+        showToast('Nota guardada');
+      }
       document.getElementById('noteTitle').value = '';
       document.getElementById('noteBody').value = '';
       saveState();
       renderNotes();
-      showToast('Nota guardada');
+    });
+
+    // Proposals helpers & events
+    function getAuthorName() {
+      try { return (localStorage.getItem(AUTHOR_NAME_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function getMyVotes() {
+      try {
+        const raw = localStorage.getItem(MY_VOTES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveMyVotes(obj) {
+      try { localStorage.setItem(MY_VOTES_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function renderProposals() {
+      const list = document.getElementById('proposalsList');
+      const countBadge = document.getElementById('propuestasCount');
+      if (!list) return;
+      if (!Array.isArray(state.proposals)) state.proposals = [];
+
+      const debateCount = state.proposals.filter(p => (p.status || 'debate') === 'debate').length;
+      if (countBadge) {
+        if (debateCount > 0) {
+          countBadge.textContent = String(debateCount);
+          countBadge.classList.remove('hidden');
+        } else {
+          countBadge.classList.add('hidden');
+        }
+      }
+
+      const filtered = proposalFilter === 'todas'
+        ? state.proposals
+        : state.proposals.filter(p => (p.status || 'debate') === proposalFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-stone-500 text-center py-6">No hay propuestas en esta vista todavía.</p>`;
+        return;
+      }
+
+      const statusMeta = {
+        debate: ['En debate', 'border-amber-400/50 bg-amber-500/15 text-amber-200'],
+        aprobada: ['Aprobada', 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'],
+        descartada: ['Descartada', 'border-rose-400/50 bg-rose-500/15 text-rose-200']
+      };
+      const myVotes = getMyVotes();
+
+      list.innerHTML = filtered.map(p => {
+        const st = p.status || 'debate';
+        const [, stCls] = statusMeta[st] || statusMeta.debate;
+        const options = Array.isArray(p.options) ? p.options : [];
+        const comments = Array.isArray(p.comments) ? p.comments : [];
+        const totalVotes = options.reduce((acc, o) => acc + (Number(o.votes) || 0), 0);
+        const myChoice = myVotes[p.id];
+
+        const optionsHtml = options.length ? `
+          <div class="space-y-1.5 pt-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Opciones (${totalVotes} ${totalVotes === 1 ? 'voto' : 'votos'})</span>
+            ${options.map(o => {
+              const votes = Number(o.votes) || 0;
+              const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+              const isMine = myChoice === o.id;
+              return `
+                <button type="button" data-vote-prop="${escapeHtml(p.id)}" data-vote-opt="${escapeHtml(o.id)}" class="w-full text-left relative overflow-hidden rounded-xl border-2 ${isMine ? 'border-cyan-400 bg-cyan-500/15' : 'border-[#3d2e2f] bg-[#120d10] hover:border-amber-400/50'} px-3 py-2 transition">
+                  <div class="absolute inset-y-0 left-0 ${isMine ? 'bg-cyan-400/20' : 'bg-amber-400/10'} transition-all" style="width:${pct}%"></div>
+                  <div class="relative flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold ${isMine ? 'text-cyan-100' : 'text-stone-200'}">${isMine ? '✓ ' : ''}${escapeHtml(o.label)}</span>
+                    <span class="font-mono text-[10px] ${isMine ? 'text-cyan-200' : 'text-stone-400'} shrink-0">${votes} (${pct}%)</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        const commentsHtml = `
+          <div class="pt-2 border-t border-[#2d2224] space-y-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Debate (${comments.length})</span>
+            ${comments.length ? `
+              <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                ${comments.map(c => `
+                  <div class="rounded-lg bg-[#120d10] border border-[#2d2224] px-2.5 py-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-amber-200 text-[10px]">${escapeHtml(c.author || 'Equipo')}</span>
+                      <span class="font-mono text-[10px] text-stone-500">${escapeHtml(c.date || '')}</span>
+                    </div>
+                    <p class="text-stone-200 mt-0.5 leading-snug whitespace-pre-wrap">${escapeHtml(c.text)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-[11px] text-stone-500">Sin comentarios todavía.</p>`}
+            <div class="flex gap-1.5">
+              <input type="text" data-comment-input="${escapeHtml(p.id)}" placeholder="Escribí un comentario..." class="flex-1 min-w-0 rounded-lg border-2 border-[#3d2e2f] bg-[#120d10] px-2.5 py-1.5 text-xs text-amber-50 placeholder-stone-500 focus:border-cyan-400 focus:outline-none">
+              <button type="button" data-comment-send="${escapeHtml(p.id)}" class="comic-btn shrink-0 rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-bold text-[#130f12] hover:bg-amber-300">Enviar</button>
+            </div>
+          </div>
+        `;
+
+        return `
+          <div class="rounded-xl border-2 border-[#3d2e2f] bg-[#140f12] p-4 space-y-2.5 shadow-[2px_2px_0px_#070506]">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-display text-sm font-bold text-amber-50">${escapeHtml(p.title)}</h3>
+                <div class="flex flex-wrap items-center gap-2 mt-0.5 font-mono text-[10px] text-stone-400">
+                  ${p.author ? `<span class="text-cyan-300">${escapeHtml(p.author)}</span>` : ''}
+                  <span>${escapeHtml(p.date || '')}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <select data-prop-status="${escapeHtml(p.id)}" class="rounded-lg border ${stCls} px-2 py-1 text-[10px] font-bold focus:outline-none cursor-pointer">
+                  <option value="debate" class="bg-[#1b1518] text-amber-200" ${st === 'debate' ? 'selected' : ''}>En debate</option>
+                  <option value="aprobada" class="bg-[#1b1518] text-emerald-200" ${st === 'aprobada' ? 'selected' : ''}>Aprobada</option>
+                  <option value="descartada" class="bg-[#1b1518] text-rose-200" ${st === 'descartada' ? 'selected' : ''}>Descartada</option>
+                </select>
+                <button type="button" data-del-prop="${escapeHtml(p.id)}" class="text-stone-500 hover:text-rose-400 transition p-1" title="Eliminar propuesta">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+            </div>
+            ${p.desc ? `<p class="text-xs text-stone-300 leading-relaxed whitespace-pre-wrap">${escapeHtml(p.desc)}</p>` : ''}
+            ${optionsHtml}
+            ${commentsHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Wire status change
+      list.querySelectorAll('[data-prop-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const prop = state.proposals.find(x => x.id === sel.dataset.propStatus);
+          if (!prop) return;
+          prop.status = sel.value;
+          const labels = { debate: 'En debate', aprobada: 'Aprobada', descartada: 'Descartada' };
+          logActivity('propuesta', `Propuesta "${prop.title}" → ${labels[sel.value] || sel.value}`);
+          saveState();
+          renderProposals();
+          showToast('Estado actualizado');
+        });
+      });
+
+      // Wire delete
+      list.querySelectorAll('[data-del-prop]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.proposals = state.proposals.filter(x => x.id !== btn.dataset.delProp);
+          saveState();
+          renderProposals();
+          showToast('Propuesta eliminada');
+        });
+      });
+
+      // Wire vote buttons (one active choice per device per proposal, toggleable)
+      list.querySelectorAll('[data-vote-prop]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const propId = btn.dataset.voteProp;
+          const optId = btn.dataset.voteOpt;
+          const prop = state.proposals.find(x => x.id === propId);
+          if (!prop || !Array.isArray(prop.options)) return;
+          const votesMap = getMyVotes();
+          const prevOptId = votesMap[propId];
+          let chosenLabel = '';
+
+          if (prevOptId === optId) {
+            const opt = prop.options.find(o => o.id === optId);
+            if (opt) opt.votes = Math.max(0, (Number(opt.votes) || 0) - 1);
+            delete votesMap[propId];
+          } else {
+            if (prevOptId) {
+              const oldOpt = prop.options.find(o => o.id === prevOptId);
+              if (oldOpt) oldOpt.votes = Math.max(0, (Number(oldOpt.votes) || 0) - 1);
+            }
+            const newOpt = prop.options.find(o => o.id === optId);
+            if (newOpt) {
+              newOpt.votes = (Number(newOpt.votes) || 0) + 1;
+              chosenLabel = newOpt.label;
+            }
+            votesMap[propId] = optId;
+            if (chosenLabel) {
+              const who = getAuthorName();
+              const prefix = who ? `${who} eligió` : 'Se eligió';
+              logActivity('propuesta', `${prefix} "${chosenLabel}" en "${prop.title}"`);
+            }
+          }
+          saveMyVotes(votesMap);
+          saveState();
+          renderProposals();
+        });
+      });
+
+      // Wire comments
+      function submitComment(propId) {
+        const input = list.querySelector(`[data-comment-input="${propId}"]`);
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text) return;
+        const prop = state.proposals.find(x => x.id === propId);
+        if (!prop) return;
+        if (!Array.isArray(prop.comments)) prop.comments = [];
+        const d = new Date();
+        const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const author = getAuthorName();
+        prop.comments.push({ id: 'c' + Date.now(), author: author || '', text, date: dateStr });
+        const shortTxt = text.length > 60 ? text.slice(0, 60) + '…' : text;
+        logActivity('propuesta', `Comentario en "${prop.title}": ${shortTxt}`);
+        saveState();
+        renderProposals();
+      }
+
+      list.querySelectorAll('[data-comment-send]').forEach(btn => {
+        btn.addEventListener('click', () => submitComment(btn.dataset.commentSend));
+      });
+      list.querySelectorAll('[data-comment-input]').forEach(inp => {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitComment(inp.dataset.commentInput);
+          }
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Proposals form & filters
+    const authorInput = document.getElementById('authorNameInput');
+    if (authorInput) {
+      authorInput.value = getAuthorName();
+      authorInput.addEventListener('input', () => {
+        try { localStorage.setItem(AUTHOR_NAME_KEY, authorInput.value.trim()); } catch (e) {}
+      });
+    }
+
+    document.getElementById('btnAddProposal').addEventListener('click', () => {
+      const title = document.getElementById('propTitle').value.trim();
+      const desc = document.getElementById('propDesc').value.trim();
+      const rawOpts = document.getElementById('propOptions').value;
+      if (!title) { showToast('Escribí un título para la propuesta'); return; }
+      const options = rawOpts
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 8)
+        .map((label, i) => ({ id: 'o' + Date.now() + '_' + i, label, votes: 0 }));
+      const d = new Date();
+      const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      if (!Array.isArray(state.proposals)) state.proposals = [];
+      state.proposals.unshift({
+        id: 'pr' + Date.now(),
+        title,
+        desc,
+        author: getAuthorName(),
+        status: 'debate',
+        options,
+        comments: [],
+        date: dateStr
+      });
+      logActivity('propuesta', 'Nueva propuesta: ' + title);
+      document.getElementById('propTitle').value = '';
+      document.getElementById('propDesc').value = '';
+      document.getElementById('propOptions').value = '';
+      saveState();
+      renderProposals();
+      showToast('Propuesta publicada');
+    });
+
+    document.querySelectorAll('.prop-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        proposalFilter = btn.dataset.propFilter;
+        document.querySelectorAll('.prop-filter-btn').forEach(b => {
+          const active = b.dataset.propFilter === proposalFilter;
+          b.className = active
+            ? 'prop-filter-btn rounded-lg border-2 border-amber-400 bg-amber-400/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition'
+            : 'prop-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-amber-400/50 transition';
+        });
+        renderProposals();
+      });
     });
 
     // Export / Import / Reset
@@ -1344,6 +1724,7 @@
       renderTimeline();
       renderBiomes();
       renderNotes();
+      renderProposals();
       renderNotifications();
       updateNotifPermissionUI();
       if (window.lucide) lucide.createIcons();
