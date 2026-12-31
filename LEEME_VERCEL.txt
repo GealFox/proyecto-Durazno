@@ -1,0 +1,14 @@
+BITACORA DE MISION - PAQUETE PWA PARA VERCEL
+=============================================
+
+Subi TODOS los archivos de esta carpeta juntos a Vercel (o al repo conectado a Vercel):
+- index.html      -> La app completa (ya trae tu URL de Google Apps Script integrada)
+- manifest.json   -> Permite instalarla como app en Android / iOS / PC
+- sw.js           -> Service worker para PWA y manejo de clic en notificaciones
+- icon-192.png    -> Icono chico de la app
+- icon-512.png    -> Icono grande de la app
+
+COMO USAR LAS NOTIFICACIONES:
+- Arriba a la derecha hay una campanita con el historial de cambios y contador de novedades.
+- Desde ahi podes tocar "Activar" para habilitar alertas del navegador/celu mientras la app esta abierta.
+- No hace falta cambiar nada en tu Code.gs de Google Apps Script: el historial viaja dentro del mismo JSON.

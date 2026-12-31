@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bitácora de Misión — Roadmap del Juego (Godot 4 · 2D 3/4)</title>
+  <meta name="theme-color" content="#130f12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bitácora" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -100,6 +106,10 @@
         </div>
 
         <div class="flex items-center gap-1.5">
+          <button id="btnNotifBell" type="button" title="Notificaciones y novedades" class="relative inline-flex items-center justify-center rounded-lg border-2 border-[#3d2e2f] bg-[#221a1d] p-1.5 text-amber-100 hover:border-amber-400 hover:text-amber-300 transition">
+            <i data-lucide="bell" class="h-4 w-4"></i>
+            <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 border-2 border-[#130f12] text-[10px] font-bold leading-none text-white flex items-center justify-center">0</span>
+          </button>
           <button id="btnSyncSettings" type="button" title="Sincronización en la nube (Google Sheets)" class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#3d2e2f] bg-[#221a1d] px-2.5 py-1.5 text-xs font-semibold text-amber-100 hover:border-emerald-400 hover:text-emerald-300 transition">
             <span id="syncDot" class="h-2 w-2 rounded-full bg-stone-500"></span>
             <span id="syncLabel" class="hidden sm:inline">Local</span>
@@ -398,12 +408,45 @@
     </div>
   </div>
 
+  <!-- Modal: Notificaciones & PWA -->
+  <div id="notifModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="comic-panel w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="font-display text-sm font-bold text-amber-50 flex items-center gap-2">
+          <i data-lucide="bell-ring" class="h-4 w-4 text-amber-400"></i> Novedades de la misión
+        </h3>
+        <button id="closeNotifModal" type="button" class="text-stone-400 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div class="rounded-xl border border-[#3d2e2f] bg-[#140f12] p-3 space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold text-amber-100">Alertas en este dispositivo</p>
+            <p id="notifPermText" class="text-[11px] text-stone-400">Estado: sin activar</p>
+          </div>
+          <button id="btnEnableNotif" type="button" class="comic-btn rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-bold text-[#130f12] hover:bg-amber-300">Activar</button>
+        </div>
+        <button id="btnInstallPwa" type="button" class="hidden w-full rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-500/25 transition">
+          Instalar como app en el celu / PC
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] shrink-0">
+        <span class="font-mono uppercase tracking-wider text-stone-400">Actividad reciente</span>
+        <button id="btnMarkAllRead" type="button" class="font-semibold text-cyan-300 hover:text-cyan-200 transition">Marcar leídas</button>
+      </div>
+
+      <div id="activityList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border-2 border-amber-400/60 bg-[#1b1518] px-4 py-2 text-xs font-semibold text-amber-100 opacity-0 shadow-xl transition-opacity duration-200"></div>
 
   <script>
     const STORAGE_KEY = 'godot_bitacora_comic_v3';
     const SYNC_URL_KEY = 'godot_bitacora_sync_url_v1';
+    const SEEN_NOTIFS_KEY = 'godot_bitacora_seen_notifs_v1';
     // OPCIONAL: Pegá acá tu URL de Google Apps Script (/exec) antes de subir a Vercel
     // para que tu amigo ya entre conectado sin tener que pegarla.
     const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycby9wXx1NGYxTGJrAHiWgfdv_5GQSP5X-6WoiP728GmDBkuvRyCaksgx0kmZ84q7fVUh1w/exec';
@@ -446,6 +489,9 @@
       ],
       notes: [
         { id: 'n1', title: 'Alcance del proyecto', date: '30/12/2026', body: 'Juego corto de 30–45 minutos, vista 2D top-down 3/4 estilo Pokémon GBA, con viñetas de cómic para cinemáticas y dificultad tranquila.' }
+      ],
+      activity: [
+        { id: 'a_init', type: 'sistema', text: 'Bitácora iniciada y lista para el equipo.', ts: Date.now(), date: '30/12/2026' }
       ]
     };
 
@@ -464,6 +510,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tasks) && Array.isArray(parsed.biomes) && Array.isArray(parsed.notes)) {
+            if (!Array.isArray(parsed.activity)) parsed.activity = [];
             return parsed;
           }
         }
@@ -502,12 +549,19 @@
       if (!parsed || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.biomes) || !Array.isArray(parsed.notes)) {
         return false;
       }
+      const prevIds = new Set((state.activity || []).map(a => a.id));
+      if (!Array.isArray(parsed.activity)) parsed.activity = [];
       state = parsed;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderChartsAndSummary();
       renderTimeline();
       renderBiomes();
       renderNotes();
+      renderNotifications();
+      const brandNew = parsed.activity.filter(a => !prevIds.has(a.id) && !getSeenNotifIds().has(a.id));
+      if (brandNew.length && prevIds.size > 0) {
+        triggerDeviceNotification('Bitácora de Misión', brandNew[0].text);
+      }
       return true;
     }
 
@@ -567,6 +621,109 @@
         setSyncStatus('syncing', 'Cambios pendientes de subir...');
         syncPushTimer = setTimeout(() => pushToCloud(true), 600);
       }
+    }
+
+    let deferredInstallPrompt = null;
+
+    function getSeenNotifIds() {
+      try {
+        const raw = localStorage.getItem(SEEN_NOTIFS_KEY);
+        if (raw) return new Set(JSON.parse(raw));
+      } catch (e) {}
+      return new Set();
+    }
+
+    function saveSeenNotifIds(setObj) {
+      try { localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(Array.from(setObj).slice(-60))); } catch (e) {}
+    }
+
+    function logActivity(type, text) {
+      if (!Array.isArray(state.activity)) state.activity = [];
+      const d = new Date();
+      const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const id = 'a_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      state.activity.unshift({ id, type, text, ts: Date.now(), date: dateStr });
+      if (state.activity.length > 30) state.activity = state.activity.slice(0, 30);
+      // Mark own changes as seen on this device so you don't notify yourself
+      const seen = getSeenNotifIds();
+      seen.add(id);
+      saveSeenNotifIds(seen);
+      renderNotifications();
+    }
+
+    function updateNotifPermissionUI() {
+      const txt = document.getElementById('notifPermText');
+      const btn = document.getElementById('btnEnableNotif');
+      if (!txt || !btn) return;
+      if (!('Notification' in window)) {
+        txt.textContent = 'Este navegador no soporta alertas web.';
+        btn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        txt.textContent = 'Estado: activadas en este dispositivo';
+        btn.textContent = 'Probar';
+      } else if (Notification.permission === 'denied') {
+        txt.textContent = 'Estado: bloqueadas en ajustes del navegador';
+        btn.classList.add('hidden');
+      } else {
+        txt.textContent = 'Estado: sin activar';
+        btn.textContent = 'Activar';
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function triggerDeviceNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(title, { body, tag: 'bitacora-mision', renotify: true });
+          }).catch(() => {});
+        } else {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+    }
+
+    function renderNotifications() {
+      const badge = document.getElementById('notifBadge');
+      const list = document.getElementById('activityList');
+      if (!badge || !list) return;
+      const items = Array.isArray(state.activity) ? state.activity : [];
+      const seen = getSeenNotifIds();
+      const unread = items.filter(a => !seen.has(a.id)).length;
+      if (unread > 0) {
+        badge.textContent = unread > 9 ? '9+' : String(unread);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">Sin actividad registrada todavía.</p>`;
+        return;
+      }
+      const iconMap = {
+        nota: ['message-square-plus', 'text-amber-300'],
+        tarea: ['check-circle-2', 'text-emerald-300'],
+        bioma: ['map-pin', 'text-cyan-300'],
+        sistema: ['radio', 'text-stone-400']
+      };
+      list.innerHTML = items.map(a => {
+        const isUnread = !seen.has(a.id);
+        const [ic, color] = iconMap[a.type] || iconMap.sistema;
+        return `
+          <div class="rounded-xl border ${isUnread ? 'border-amber-400/50 bg-amber-500/10' : 'border-[#3d2e2f] bg-[#140f12]'} p-2.5 flex items-start gap-2.5">
+            <i data-lucide="${ic}" class="h-4 w-4 shrink-0 mt-0.5 ${color}"></i>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs text-stone-100 leading-snug">${escapeHtml(a.text)}</p>
+              <span class="font-mono text-[10px] text-stone-400">${escapeHtml(a.date || '')}</span>
+            </div>
+            ${isUnread ? '<span class="h-2 w-2 rounded-full bg-rose-500 shrink-0 mt-1"></span>' : ''}
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function escapeHtml(s) {
@@ -723,6 +880,7 @@
           const task = state.tasks.find(t => t.id === cb.dataset.toggleTask);
           if (task) {
             task.done = cb.checked;
+            logActivity('tarea', (cb.checked ? 'Completada: ' : 'Reabierta: ') + task.title);
             saveState();
             renderChartsAndSummary();
             renderTimeline();
@@ -903,10 +1061,12 @@
       if (editingTaskId) {
         const t = state.tasks.find(x => x.id === editingTaskId);
         if (t) Object.assign(t, payload);
+        logActivity('tarea', 'Tarea editada: ' + title);
         showToast('Tarea actualizada');
       } else {
         state.tasks.push({ id: 't' + Date.now(), done: false, ...payload });
         expandedPhases.add(phase);
+        logActivity('tarea', 'Nueva tarea: ' + title);
         showToast('Tarea agregada');
       }
       saveState();
@@ -934,6 +1094,7 @@
       b.hazard = document.getElementById('mBiomeHazard').value.trim();
       b.part = document.getElementById('mBiomePart').value.trim();
       b.lore = document.getElementById('mBiomeLore').value.trim();
+      logActivity('bioma', 'Bioma actualizado: ' + b.name);
       saveState();
       renderBiomes();
       closeBiomeModal();
@@ -948,6 +1109,7 @@
       const d = new Date();
       const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
       state.notes.unshift({ id: 'n' + Date.now(), title, body, date: dateStr });
+      logActivity('nota', 'Nueva nota: ' + title);
       document.getElementById('noteTitle').value = '';
       document.getElementById('noteBody').value = '';
       saveState();
@@ -1059,13 +1221,77 @@
     });
 
     // Init
+    const notifModal = document.getElementById('notifModal');
+    function openNotifModal() {
+      updateNotifPermissionUI();
+      renderNotifications();
+      notifModal.classList.remove('hidden');
+      notifModal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeNotifModal() {
+      notifModal.classList.add('hidden');
+      notifModal.classList.remove('flex');
+    }
+    document.getElementById('btnNotifBell').addEventListener('click', openNotifModal);
+    document.getElementById('closeNotifModal').addEventListener('click', closeNotifModal);
+    document.getElementById('btnMarkAllRead').addEventListener('click', () => {
+      const seen = getSeenNotifIds();
+      (state.activity || []).forEach(a => seen.add(a.id));
+      saveSeenNotifIds(seen);
+      renderNotifications();
+      showToast('Todo marcado como leído');
+    });
+    document.getElementById('btnEnableNotif').addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        triggerDeviceNotification('Bitácora de Misión', 'Las notificaciones están funcionando.');
+        showToast('Notificación de prueba enviada');
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateNotifPermissionUI();
+        if (res === 'granted') {
+          showToast('Notificaciones activadas');
+          triggerDeviceNotification('Bitácora de Misión', 'Te vamos a avisar cuando haya novedades.');
+        }
+      } catch (e) {}
+    });
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) btn.classList.remove('hidden');
+    });
+    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallPwa').classList.add('hidden');
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       renderChartsAndSummary();
       renderTimeline();
       renderBiomes();
       renderNotes();
+      renderNotifications();
+      updateNotifPermissionUI();
       if (window.lucide) lucide.createIcons();
-      if (getSyncUrl()) pullFromCloud(true);
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {}
+      }
+      if (getSyncUrl()) {
+        pullFromCloud(true);
+        setInterval(() => {
+          if (document.visibilityState === 'visible' && getSyncUrl()) {
+            pullFromCloud(true);
+          }
+        }, 45000);
+      }
     });
   </script>
 </body>
