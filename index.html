@@ -206,7 +206,7 @@
         </div>
       </div>
 
-      <!-- 4 Clean Tabs -->
+      <!-- 5 Clean Tabs -->
       <nav class="mt-3 flex gap-2 overflow-x-auto pb-0.5" aria-label="Vistas">
         <button type="button" data-tab="roadmap" class="tab-btn active shrink-0 inline-flex items-center gap-1.5 rounded-xl border-2 border-transparent px-3.5 py-1.5 text-xs font-bold transition">
           <i data-lucide="milestone" class="h-3.5 w-3.5"></i> Ruta & Progreso
@@ -219,6 +219,9 @@
         </button>
         <button type="button" data-tab="propuestas" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-xl border-2 border-transparent px-3.5 py-1.5 text-xs font-bold text-stone-300 hover:text-amber-200 hover:bg-[#221a1d] transition">
           <i data-lucide="lightbulb" class="h-3.5 w-3.5"></i> Propuestas <span id="propuestasCount" class="hidden rounded-full bg-cyan-400 px-1.5 py-0.2 text-[10px] font-bold text-[#130f12]">0</span>
+        </button>
+        <button type="button" data-tab="archivos" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-xl border-2 border-transparent px-3.5 py-1.5 text-xs font-bold text-stone-300 hover:text-amber-200 hover:bg-[#221a1d] transition">
+          <i data-lucide="folder-open" class="h-3.5 w-3.5"></i> Archivos
         </button>
       </nav>
     </div>
@@ -410,6 +413,93 @@
         <div id="proposalsList" class="space-y-3 pt-1"></div>
       </div>
     </section>
+
+    <!-- VIEW 5: ARCHIVOS, FOTOS, AUDIO Y NOTAS DE VOZ (GOOGLE DRIVE) -->
+    <section id="view-archivos" class="tab-view hidden fade-in space-y-5">
+      <div class="comic-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg font-bold text-amber-50">Bóveda de archivos</h2>
+            <p class="text-xs text-stone-400 mt-0.5">Fotos, documentos, música y notas de voz guardados en tu Google Drive (máx. ~12 MB por archivo).</p>
+          </div>
+          <span class="font-mono text-[10px] text-cyan-300 rounded-lg border border-cyan-400/40 bg-cyan-500/10 px-2.5 py-1 self-start sm:self-auto">Google Drive</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-xl border-2 border-[#3d2e2f] bg-[#140f12] p-4 space-y-2.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <i data-lucide="upload-cloud" class="h-4 w-4"></i> Subir foto, audio o documento
+            </div>
+            <input id="fileTitleInput" type="text" placeholder="Título o descripción corta (opcional)" maxlength="80" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3 py-2 text-xs text-amber-50 placeholder-stone-500 focus:border-amber-400 focus:outline-none">
+            <label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#4d3b3c] bg-[#120d10] px-3 py-3 text-center cursor-pointer hover:border-amber-400/70 transition">
+              <i data-lucide="paperclip" class="h-4 w-4 text-amber-300 mb-1"></i>
+              <span id="filePickLabel" class="text-xs text-stone-300 font-medium">Elegir archivo del celu o PC</span>
+              <span class="text-[10px] text-stone-500 mt-0.5">JPG, PNG, WEBP, PDF, TXT, DOC, MP3, WAV, OGG, M4A</span>
+              <input id="filePickerInput" type="file" class="hidden" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.md,.json,.zip">
+            </label>
+            <div class="flex items-center justify-between gap-2">
+              <span id="uploadStatusText" class="text-[11px] text-stone-400 truncate"></span>
+              <button id="btnUploadFile" type="button" class="comic-btn shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-[#130f12] hover:bg-amber-300 disabled:opacity-50">
+                <i data-lucide="cloud-upload" class="h-3.5 w-3.5"></i> Subir
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border-2 border-[#3d2e2f] bg-[#140f12] p-4 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5 text-xs font-bold text-cyan-300">
+                  <i data-lucide="mic" class="h-4 w-4"></i> Nota de voz
+                </span>
+                <span id="recTimer" class="hidden font-mono text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                  <span class="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span> <span id="recTimerText">00:00</span>
+                </span>
+              </div>
+              <input id="voiceTitleInput" type="text" placeholder="¿De qué es el audio? (opcional)" maxlength="80" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3 py-2 text-xs text-amber-50 placeholder-stone-500 focus:border-cyan-400 focus:outline-none">
+              <div id="voicePreviewWrap" class="hidden space-y-2 pt-1">
+                <audio id="voicePreviewAudio" controls class="w-full h-9"></audio>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="btnRecStart" type="button" class="comic-btn inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-400">
+                <i data-lucide="mic" class="h-3.5 w-3.5"></i> Grabar
+              </button>
+              <button id="btnRecStop" type="button" class="hidden comic-btn inline-flex items-center gap-1.5 rounded-xl bg-stone-200 px-3.5 py-2 text-xs font-bold text-[#130f12] hover:bg-white">
+                <i data-lucide="square" class="h-3.5 w-3.5"></i> Detener
+              </button>
+              <button id="btnRecSend" type="button" class="hidden comic-btn inline-flex items-center gap-1.5 rounded-xl bg-cyan-400 px-3.5 py-2 text-xs font-bold text-[#130f12] hover:bg-cyan-300 disabled:opacity-50">
+                <i data-lucide="send" class="h-3.5 w-3.5"></i> Enviar audio
+              </button>
+              <button id="btnRecDiscard" type="button" class="hidden rounded-xl border-2 border-[#3d2e2f] px-3 py-2 text-xs font-semibold text-stone-300 hover:border-rose-400/60 transition">Descartar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1" id="fileFilters">
+          <button type="button" data-file-filter="todos" class="file-filter-btn rounded-lg border-2 border-amber-400 bg-amber-400/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition">Todos</button>
+          <button type="button" data-file-filter="imagen" class="file-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-amber-400/50 transition">Fotos</button>
+          <button type="button" data-file-filter="audio" class="file-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-cyan-400/50 transition">Audios / Voz</button>
+          <button type="button" data-file-filter="documento" class="file-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-emerald-400/50 transition">Documentos</button>
+        </div>
+
+        <div id="filesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1"></div>
+      </div>
+    </section>
+
+    <div id="filePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-sm">
+      <div class="relative flex flex-col w-full max-w-4xl max-h-[92vh] rounded-2xl border-2 border-[#3d2e2f] bg-[#161114] shadow-[4px_4px_0px_#070506] overflow-hidden">
+        <div class="flex items-center justify-between gap-3 border-b border-[#2f2325] px-4 py-2.5">
+          <h3 id="previewModalTitle" class="font-display text-xs sm:text-sm font-bold text-amber-50 truncate">Vista previa</h3>
+          <div class="flex items-center gap-2 shrink-0">
+            <a id="previewModalDownload" href="#" target="_blank" rel="noopener" class="rounded-lg border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-400/25 transition">Descargar</a>
+            <button id="previewModalClose" type="button" class="rounded-lg border border-[#3d2e2f] p-1 text-stone-300 hover:text-amber-200 transition">
+              <i data-lucide="x" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="previewModalBody" class="flex-1 overflow-auto flex items-center justify-center bg-[#0d0a0c] min-h-[260px]"></div>
+      </div>
+    </div>
   </main>
 
   <!-- Modal: Tarea -->
@@ -612,6 +702,7 @@
         { id: 'n1', title: 'Alcance del proyecto', date: '30/12/2026', body: 'Juego corto de 30–45 minutos, vista 2D top-down 3/4 estilo Pokémon GBA, con viñetas de cómic para cinemáticas y dificultad tranquila.' }
       ],
       proposals: [],
+      files: [],
       activity: [
         { id: 'a_init', type: 'sistema', text: 'Bitácora iniciada y lista para el equipo.', ts: Date.now(), date: '30/12/2026' }
       ]
@@ -623,6 +714,13 @@
     let editingBiomeId = null;
     let editingNoteId = null;
     let proposalFilter = 'todas';
+    let fileFilter = 'todos';
+    let selectedUploadFile = null;
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recBlob = null;
+    let recTimerInterval = null;
+    let recStartTs = 0;
     const AUTHOR_NAME_KEY = 'bitacora_author_v1';
     const MY_VOTES_KEY = 'bitacora_my_votes_v1';
     let chartPhases = null;
@@ -637,6 +735,7 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.tasks) && Array.isArray(parsed.biomes) && Array.isArray(parsed.notes)) {
             if (!Array.isArray(parsed.proposals)) parsed.proposals = [];
+            if (!Array.isArray(parsed.files)) parsed.files = [];
             if (!Array.isArray(parsed.activity)) parsed.activity = [];
             return parsed;
           }
@@ -679,6 +778,7 @@
       const prevIds = new Set((state.activity || []).map(a => a.id));
       if (!Array.isArray(parsed.activity)) parsed.activity = [];
       if (!Array.isArray(parsed.proposals)) parsed.proposals = [];
+      if (!Array.isArray(parsed.files)) parsed.files = [];
       state = parsed;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderChartsAndSummary();
@@ -686,6 +786,7 @@
       renderBiomes();
       renderNotes();
       renderProposals();
+      renderFiles();
       renderNotifications();
       // Evita duplicar la alerta cuando el celular ya tiene Web Push activo
       const brandNew = parsed.activity.filter(a => !prevIds.has(a.id) && !getSeenNotifIds().has(a.id));
@@ -897,6 +998,7 @@
       const iconMap = {
         nota: ['message-square-plus', 'text-amber-300'],
         propuesta: ['lightbulb', 'text-cyan-300'],
+        archivo: ['folder-plus', 'text-amber-300'],
         tarea: ['check-circle-2', 'text-emerald-300'],
         bioma: ['map-pin', 'text-cyan-300'],
         sistema: ['radio', 'text-stone-400']
@@ -1796,12 +1898,407 @@
       document.getElementById('btnInstallPwa').classList.add('hidden');
     });
 
+
+    // Files & Voice Notes (Google Drive via Apps Script)
+    function formatBytes(bytes) {
+      const b = Number(bytes) || 0;
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(0) + ' KB';
+      return (b / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function detectFileKind(mimeType, name) {
+      const m = String(mimeType || '').toLowerCase();
+      const n = String(name || '').toLowerCase();
+      if (m.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(n)) return 'imagen';
+      if (m.startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a|opus)$/.test(n)) return 'audio';
+      return 'documento';
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const idx = result.indexOf(',');
+          resolve(idx >= 0 ? result.slice(idx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function openFilePreviewModal(fileObj) {
+      const modal = document.getElementById('filePreviewModal');
+      const title = document.getElementById('previewModalTitle');
+      const dl = document.getElementById('previewModalDownload');
+      const body = document.getElementById('previewModalBody');
+      if (!modal || !body) return;
+      title.textContent = fileObj.title || fileObj.name || 'Vista previa';
+      dl.href = fileObj.downloadUrl || fileObj.viewUrl || '#';
+      if (fileObj.kind === 'imagen') {
+        const hiRes = fileObj.driveId
+          ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileObj.driveId)}&sz=w1600`
+          : (fileObj.directUrl || fileObj.viewUrl);
+        body.innerHTML = `<img src="${escapeHtml(hiRes)}" alt="${escapeHtml(fileObj.title || fileObj.name)}" class="max-h-[80vh] max-w-full object-contain rounded-lg">`;
+      } else {
+        const previewSrc = fileObj.previewUrl || (fileObj.driveId ? `https://drive.google.com/file/d/${encodeURIComponent(fileObj.driveId)}/preview` : fileObj.viewUrl);
+        body.innerHTML = `<iframe src="${escapeHtml(previewSrc)}" class="w-full h-[78vh] border-0 bg-[#0d0a0c]" allow="autoplay"></iframe>`;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeFilePreviewModal() {
+      const modal = document.getElementById('filePreviewModal');
+      const body = document.getElementById('previewModalBody');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (body) body.innerHTML = '';
+    }
+
+    async function uploadBlobToDrive(blob, originalName, mimeType, title, kindOverride) {
+      const url = getSyncUrl();
+      if (!url) {
+        showToast('Falta la URL de Google Apps Script');
+        return false;
+      }
+      const MAX_BYTES = 12 * 1024 * 1024;
+      if (blob.size > MAX_BYTES) {
+        showToast('Supera los 12 MB. Subilo directo a Drive y pegá el link.');
+        return false;
+      }
+      const base64 = await blobToBase64(blob);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'uploadFile',
+          name: originalName,
+          mimeType: mimeType || blob.type || 'application/octet-stream',
+          base64
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (!json || !json.ok || !json.file) {
+        throw new Error((json && json.error) || 'Actualizá Code.gs con la nueva versión en Apps Script');
+      }
+      const f = json.file;
+      const d = new Date();
+      const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const kind = kindOverride || detectFileKind(f.mimeType, f.name);
+      const displayTitle = (title || f.name || 'Archivo').trim();
+      if (!Array.isArray(state.files)) state.files = [];
+      state.files.unshift({
+        id: 'f' + Date.now(),
+        driveId: f.driveId,
+        name: f.name,
+        title: displayTitle,
+        mimeType: f.mimeType,
+        size: f.size,
+        kind,
+        isVoice: kindOverride === 'voz',
+        author: getAuthorName(),
+        date: dateStr,
+        viewUrl: f.viewUrl,
+        previewUrl: f.previewUrl,
+        downloadUrl: f.downloadUrl,
+        directUrl: f.directUrl,
+        thumbUrl: f.thumbUrl
+      });
+      const actLabel = kind === 'imagen' ? 'Nueva foto: ' : (kind === 'voz' ? 'Nueva nota de voz: ' : (kind === 'audio' ? 'Nuevo audio: ' : 'Nuevo documento: '));
+      logActivity('archivo', actLabel + displayTitle);
+      saveState();
+      renderFiles();
+      return true;
+    }
+
+    function renderFiles() {
+      const list = document.getElementById('filesList');
+      if (!list) return;
+      if (!Array.isArray(state.files)) state.files = [];
+
+      const filtered = state.files.filter(f => {
+        if (fileFilter === 'todos') return true;
+        if (fileFilter === 'audio') return f.kind === 'audio' || f.kind === 'voz';
+        return f.kind === fileFilter;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-stone-500 text-center py-6 md:col-span-2">No hay archivos en esta vista todavía.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(f => {
+        const isImg = f.kind === 'imagen';
+        const isAud = f.kind === 'audio' || f.kind === 'voz';
+        const badgeText = f.isVoice ? 'VOZ' : (isImg ? 'FOTO' : (isAud ? 'AUDIO' : 'DOC'));
+        const badgeCls = f.isVoice
+          ? 'border-rose-400/50 bg-rose-500/15 text-rose-200'
+          : (isImg ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
+            : (isAud ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
+              : 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'));
+
+        let mediaHtml = '';
+        if (isImg) {
+          const thumb = f.driveId
+            ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.driveId)}&sz=w600`
+            : (f.thumbUrl || f.directUrl);
+          mediaHtml = `
+            <button type="button" data-preview-file="${escapeHtml(f.id)}" class="block w-full overflow-hidden rounded-xl border border-[#2f2325] bg-[#120d10] cursor-pointer group">
+              <img src="${escapeHtml(thumb)}" alt="${escapeHtml(f.title || f.name)}" loading="lazy" class="h-44 w-full object-cover group-hover:scale-[1.02] transition">
+            </button>
+          `;
+        } else if (isAud) {
+          const src = f.directUrl || (f.driveId ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(f.driveId)}` : '');
+          mediaHtml = `
+            <div class="rounded-xl border border-[#2f2325] bg-[#120d10] p-2.5 space-y-1.5">
+              <audio controls preload="none" src="${escapeHtml(src)}" class="w-full h-9"></audio>
+              <button type="button" data-preview-file="${escapeHtml(f.id)}" class="text-[10px] font-semibold text-cyan-300 hover:text-cyan-200">Si no reproduce acá, abrir visor de Drive</button>
+            </div>
+          `;
+        } else {
+          mediaHtml = `
+            <button type="button" data-preview-file="${escapeHtml(f.id)}" class="w-full flex items-center gap-2.5 rounded-xl border border-[#2f2325] bg-[#120d10] px-3 py-3 text-left hover:border-emerald-400/50 transition">
+              <i data-lucide="file-text" class="h-6 w-6 text-emerald-300 shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold text-stone-200 truncate">${escapeHtml(f.name)}</p>
+                <p class="text-[10px] text-emerald-300">Tocar para previsualizar</p>
+              </div>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="rounded-xl border-2 border-[#3d2e2f] bg-[#140f12] p-3.5 space-y-2.5 shadow-[2px_2px_0px_#070506] flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="rounded border px-1.5 py-0.5 text-[9px] font-bold ${badgeCls}">${badgeText}</span>
+                    <h3 class="font-display text-xs font-bold text-amber-50 truncate">${escapeHtml(f.title || f.name)}</h3>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 mt-1 font-mono text-[10px] text-stone-400">
+                    ${f.author ? `<span class="text-cyan-300">${escapeHtml(f.author)}</span>` : ''}
+                    <span>${escapeHtml(f.date || '')}</span>
+                    <span>${formatBytes(f.size)}</span>
+                  </div>
+                </div>
+                <button type="button" data-del-file="${escapeHtml(f.id)}" class="text-stone-500 hover:text-rose-400 transition p-1 shrink-0" title="Eliminar archivo">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+              ${mediaHtml}
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" data-preview-file="${escapeHtml(f.id)}" class="rounded-lg border border-[#3d2e2f] px-2.5 py-1 text-[10px] font-semibold text-stone-200 hover:border-cyan-400/60 transition">Ver</button>
+              <a href="${escapeHtml(f.downloadUrl || f.viewUrl || '#')}" target="_blank" rel="noopener" class="rounded-lg border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-400/25 transition">Descargar</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-preview-file]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.files.find(x => x.id === btn.dataset.previewFile);
+          if (item) openFilePreviewModal(item);
+        });
+      });
+
+      list.querySelectorAll('[data-del-file]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.files.find(x => x.id === btn.dataset.delFile);
+          if (!item) return;
+          if (!confirm('¿Eliminar este archivo? (Se mueve a la papelera de Google Drive)')) return;
+          state.files = state.files.filter(x => x.id !== item.id);
+          saveState();
+          renderFiles();
+          showToast('Archivo eliminado');
+          const url = getSyncUrl();
+          if (url && item.driveId) {
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'deleteFile', fileId: item.driveId })
+            }).catch(() => {});
+          }
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('previewModalClose').addEventListener('click', closeFilePreviewModal);
+    document.getElementById('filePreviewModal').addEventListener('click', e => {
+      if (e.target.id === 'filePreviewModal') closeFilePreviewModal();
+    });
+
+    document.getElementById('filePickerInput').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      selectedUploadFile = f || null;
+      const lbl = document.getElementById('filePickLabel');
+      const st = document.getElementById('uploadStatusText');
+      if (f) {
+        lbl.textContent = `${f.name} (${formatBytes(f.size)})`;
+        st.textContent = f.size > 12 * 1024 * 1024 ? 'Archivo muy grande (>12 MB)' : 'Listo para subir';
+      } else {
+        lbl.textContent = 'Elegir archivo del celu o PC';
+        st.textContent = '';
+      }
+    });
+
+    document.getElementById('btnUploadFile').addEventListener('click', async () => {
+      if (!selectedUploadFile) { showToast('Elegí un archivo primero'); return; }
+      const btn = document.getElementById('btnUploadFile');
+      const st = document.getElementById('uploadStatusText');
+      const titleInp = document.getElementById('fileTitleInput');
+      btn.disabled = true;
+      st.textContent = 'Subiendo a Google Drive…';
+      try {
+        const ok = await uploadBlobToDrive(
+          selectedUploadFile,
+          selectedUploadFile.name,
+          selectedUploadFile.type,
+          titleInp.value.trim(),
+          null
+        );
+        if (ok) {
+          selectedUploadFile = null;
+          document.getElementById('filePickerInput').value = '';
+          document.getElementById('filePickLabel').textContent = 'Elegir archivo del celu o PC';
+          titleInp.value = '';
+          st.textContent = 'Subido OK';
+          showToast('Archivo subido a Google Drive');
+        } else {
+          st.textContent = 'No se pudo subir';
+        }
+      } catch (err) {
+        st.textContent = err.message || 'Error al subir';
+        showToast('Error al subir a Drive');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function updateRecTimerUI() {
+      const sec = Math.floor((Date.now() - recStartTs) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      document.getElementById('recTimerText').textContent = `${mm}:${ss}`;
+    }
+
+    function resetVoiceRecorderUI() {
+      recBlob = null;
+      recChunks = [];
+      clearInterval(recTimerInterval);
+      document.getElementById('recTimer').classList.add('hidden');
+      document.getElementById('btnRecStart').classList.remove('hidden');
+      document.getElementById('btnRecStop').classList.add('hidden');
+      document.getElementById('btnRecSend').classList.add('hidden');
+      document.getElementById('btnRecDiscard').classList.add('hidden');
+      document.getElementById('voicePreviewWrap').classList.add('hidden');
+      document.getElementById('voicePreviewAudio').src = '';
+    }
+
+    document.getElementById('btnRecStart').addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Tu navegador no soporta grabación de audio');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeOptions = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+        let chosenMime = '';
+        if (window.MediaRecorder) {
+          for (const m of mimeOptions) {
+            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) { chosenMime = m; break; }
+          }
+        }
+        recChunks = [];
+        mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const finalMime = mediaRecorder.mimeType || chosenMime || 'audio/webm';
+          recBlob = new Blob(recChunks, { type: finalMime });
+          const audioEl = document.getElementById('voicePreviewAudio');
+          audioEl.src = URL.createObjectURL(recBlob);
+          document.getElementById('voicePreviewWrap').classList.remove('hidden');
+          document.getElementById('btnRecSend').classList.remove('hidden');
+          document.getElementById('btnRecDiscard').classList.remove('hidden');
+        };
+        mediaRecorder.start();
+        recStartTs = Date.now();
+        updateRecTimerUI();
+        recTimerInterval = setInterval(updateRecTimerUI, 500);
+        document.getElementById('recTimer').classList.remove('hidden');
+        document.getElementById('btnRecStart').classList.add('hidden');
+        document.getElementById('btnRecStop').classList.remove('hidden');
+        document.getElementById('voicePreviewWrap').classList.add('hidden');
+        document.getElementById('btnRecSend').classList.add('hidden');
+        document.getElementById('btnRecDiscard').classList.add('hidden');
+      } catch (err) {
+        showToast('No se pudo acceder al micrófono');
+      }
+    });
+
+    document.getElementById('btnRecStop').addEventListener('click', () => {
+      clearInterval(recTimerInterval);
+      document.getElementById('btnRecStop').classList.add('hidden');
+      document.getElementById('btnRecStart').classList.remove('hidden');
+      document.getElementById('recTimer').classList.add('hidden');
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    });
+
+    document.getElementById('btnRecDiscard').addEventListener('click', resetVoiceRecorderUI);
+
+    document.getElementById('btnRecSend').addEventListener('click', async () => {
+      if (!recBlob) return;
+      const btn = document.getElementById('btnRecSend');
+      btn.disabled = true;
+      const titleInp = document.getElementById('voiceTitleInput');
+      const ext = (recBlob.type || '').includes('mp4') ? 'm4a' : ((recBlob.type || '').includes('ogg') ? 'ogg' : 'webm');
+      const fileName = `nota_voz_${Date.now()}.${ext}`;
+      const displayTitle = titleInp.value.trim() || 'Nota de voz';
+      try {
+        const ok = await uploadBlobToDrive(recBlob, fileName, recBlob.type || 'audio/webm', displayTitle, 'voz');
+        if (ok) {
+          titleInp.value = '';
+          resetVoiceRecorderUI();
+          showToast('Nota de voz enviada');
+        }
+      } catch (err) {
+        showToast(err.message || 'Error al enviar audio');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('.file-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fileFilter = btn.dataset.fileFilter;
+        document.querySelectorAll('.file-filter-btn').forEach(b => {
+          const active = b.dataset.fileFilter === fileFilter;
+          b.className = active
+            ? 'file-filter-btn rounded-lg border-2 border-amber-400 bg-amber-400/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition'
+            : 'file-filter-btn rounded-lg border-2 border-[#3d2e2f] bg-[#140f12] px-2.5 py-1 text-[11px] font-semibold text-stone-300 hover:border-amber-400/50 transition';
+        });
+        renderFiles();
+      });
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       renderChartsAndSummary();
       renderTimeline();
       renderBiomes();
       renderNotes();
       renderProposals();
+      renderFiles();
       renderNotifications();
       updateNotifPermissionUI();
       if (window.lucide) lucide.createIcons();
