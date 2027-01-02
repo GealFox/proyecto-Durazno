@@ -533,6 +533,30 @@
             <input id="mTaskWeek" type="text" placeholder="Ej: S1–S2" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[#2f2325] bg-[#120d10] p-3">
+          <div>
+            <label class="block text-[11px] text-stone-400 mb-1">Estado</label>
+            <select id="mTaskStatus" class="w-full rounded-lg border-2 border-[#3d2e2f] bg-[#161114] px-2.5 py-1.5 text-xs text-amber-50 focus:border-cyan-400 focus:outline-none">
+              <option value="todo">Pendiente</option>
+              <option value="doing">En proceso</option>
+              <option value="done">Completada</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-stone-400">Avance</span>
+              <span id="mTaskProgressLabel" class="font-mono font-bold text-cyan-300">0%</span>
+            </div>
+            <input id="mTaskProgress" type="range" min="0" max="100" step="5" value="0" class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] text-stone-400">Subtareas (opcional, una por línea)</label>
+            <span id="mSubtaskAutoHint" class="hidden text-[10px] font-semibold text-cyan-300">Porcentaje automático</span>
+          </div>
+          <textarea id="mTaskSubtasks" rows="2" placeholder="Ej:&#10;Definir historia&#10;Controles y movimiento&#10;Boceto de biomas" class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3 py-2 text-xs text-white placeholder-stone-500 focus:border-cyan-400 focus:outline-none"></textarea>
+        </div>
         <div>
           <label class="block text-[11px] text-stone-400 mb-1">Notas</label>
           <textarea id="mTaskNotes" rows="2" placeholder="Anotá acuerdos, links o ideas..." class="w-full rounded-xl border-2 border-[#3d2e2f] bg-[#120d10] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"></textarea>
@@ -1032,21 +1056,50 @@
       window.__toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
     }
 
+    function getTaskProgress(t) {
+      if (!t) return 0;
+      if (Array.isArray(t.subtasks) && t.subtasks.length > 0) {
+        const doneSub = t.subtasks.filter(s => s && s.done).length;
+        return Math.round((doneSub / t.subtasks.length) * 100);
+      }
+      if (typeof t.progress === 'number' && !Number.isNaN(t.progress)) {
+        return Math.max(0, Math.min(100, Math.round(t.progress)));
+      }
+      return t.done ? 100 : 0;
+    }
+
+    function getTaskStatus(t) {
+      if (!t) return 'todo';
+      if (Array.isArray(t.subtasks) && t.subtasks.length > 0) {
+        const doneSub = t.subtasks.filter(s => s && s.done).length;
+        if (doneSub === t.subtasks.length) return 'done';
+        if (doneSub > 0) return 'doing';
+        return 'todo';
+      }
+      if (t.status === 'done' || t.done) return 'done';
+      if (t.status === 'doing' || getTaskProgress(t) > 0) return 'doing';
+      return 'todo';
+    }
+
     function renderChartsAndSummary() {
       const total = state.tasks.length;
-      const done = state.tasks.filter(t => t.done).length;
-      const pending = total - done;
-      const pct = total ? Math.round((done / total) * 100) : 0;
+      const done = state.tasks.filter(t => getTaskStatus(t) === 'done').length;
+      const doing = state.tasks.filter(t => getTaskStatus(t) === 'doing').length;
+      const pending = total - done - doing;
+      const progressSum = state.tasks.reduce((acc, t) => acc + getTaskProgress(t), 0);
+      const pct = total ? Math.round(progressSum / total) : 0;
 
       document.getElementById('summaryPercent').textContent = `${pct}%`;
-      document.getElementById('summaryCounts').textContent = `${done} / ${total} HITOS LISTOS`;
+      document.getElementById('summaryCounts').textContent = doing > 0
+        ? `${done}/${total} LISTOS · ${doing} EN PROCESO`
+        : `${done} / ${total} HITOS LISTOS`;
       document.getElementById('summaryBar').style.width = `${pct}%`;
 
       if (typeof Chart === 'undefined') return;
 
       const phaseLabels = PHASES.map(p => `${p.num}. ${p.name.split(' ')[0]}`);
-      const phaseDone = PHASES.map(p => state.tasks.filter(t => t.phase === p.id && t.done).length);
-      const phasePending = PHASES.map(p => state.tasks.filter(t => t.phase === p.id && !t.done).length);
+      const phaseDone = PHASES.map(p => state.tasks.filter(t => t.phase === p.id && getTaskStatus(t) === 'done').length);
+      const phasePending = PHASES.map(p => state.tasks.filter(t => t.phase === p.id && getTaskStatus(t) !== 'done').length);
 
       const ctxP = document.getElementById('chartPhases').getContext('2d');
       if (chartPhases) chartPhases.destroy();
@@ -1075,10 +1128,10 @@
       chartOverview = new Chart(ctxO, {
         type: 'doughnut',
         data: {
-          labels: ['Listas', 'Pendientes'],
+          labels: ['Listas', 'En proceso', 'Pendientes'],
           datasets: [{
-            data: total ? [done, pending] : [0, 1],
-            backgroundColor: ['#22d3ee', '#2d2226'],
+            data: total ? [done, doing, pending] : [0, 0, 1],
+            backgroundColor: ['#22d3ee', '#f59e0b', '#2d2226'],
             borderColor: '#140f12',
             borderWidth: 2
           }]
@@ -1096,8 +1149,9 @@
       const container = document.getElementById('timelineContainer');
       container.innerHTML = PHASES.map(phase => {
         const tasks = state.tasks.filter(t => t.phase === phase.id);
-        const doneCount = tasks.filter(t => t.done).length;
-        const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+        const doneCount = tasks.filter(t => getTaskStatus(t) === 'done').length;
+        const pSum = tasks.reduce((acc, t) => acc + getTaskProgress(t), 0);
+        const pct = tasks.length ? Math.round(pSum / tasks.length) : 0;
         const isOpen = expandedPhases.has(phase.id);
         const allDone = tasks.length > 0 && doneCount === tasks.length;
 
@@ -1132,22 +1186,55 @@
 
               ${isOpen ? `
                 <div class="border-t-2 border-[#2f2325] divide-y divide-[#2a2023] bg-[#140f12]/90">
-                  ${tasks.length ? tasks.map(t => `
-                    <div class="flex items-start gap-3 px-4 py-3 sm:px-5 hover:bg-[#1f181b] transition ${t.done ? 'opacity-60' : ''}">
-                      <input type="checkbox" data-toggle-task="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''} class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-stone-600 bg-[#0f0b0d] accent-amber-400" />
+                  ${tasks.length ? tasks.map(t => {
+                    const st = getTaskStatus(t);
+                    const pr = getTaskProgress(t);
+                    const btnCls = st === 'done'
+                      ? 'border-emerald-400 bg-emerald-400 text-[#0c1a14]'
+                      : (st === 'doing'
+                        ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200'
+                        : 'border-stone-500 bg-[#0f0b0d] text-transparent hover:border-amber-400');
+                    const btnIcon = st === 'done' ? 'check' : (st === 'doing' ? 'clock' : 'check');
+                    const badgeHtml = st === 'doing'
+                      ? `<span class="rounded-md border border-cyan-400/50 bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200 font-mono">En proceso · ${pr}%</span>`
+                      : (st === 'done'
+                        ? `<span class="rounded-md border border-emerald-400/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200">Lista</span>`
+                        : '');
+                    const subs = Array.isArray(t.subtasks) ? t.subtasks : [];
+                    const barHtml = (st === 'doing' || (subs.length > 0 && st !== 'done'))
+                      ? `<div class="mt-1.5 h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-[#2a2023]"><div class="h-full rounded-full bg-cyan-400 transition-all" style="width:${pr}%"></div></div>`
+                      : '';
+                    const subtasksHtml = subs.length ? `
+                      <div class="mt-2 space-y-1">
+                        ${subs.map((s, si) => `
+                          <label class="flex items-center gap-2 text-[11px] cursor-pointer group">
+                            <input type="checkbox" data-subtask-task="${escapeHtml(t.id)}" data-subtask-idx="${si}" ${s.done ? 'checked' : ''} class="h-3.5 w-3.5 shrink-0 accent-cyan-400 rounded border-stone-600 bg-[#0f0b0d]" />
+                            <span class="${s.done ? 'line-through text-stone-500' : 'text-stone-300 group-hover:text-amber-100'}">${escapeHtml(s.text)}</span>
+                          </label>
+                        `).join('')}
+                      </div>
+                    ` : '';
+                    return `
+                    <div class="flex items-start gap-3 px-4 py-3 sm:px-5 hover:bg-[#1f181b] transition ${st === 'done' ? 'opacity-65' : ''}">
+                      <button type="button" data-toggle-task="${escapeHtml(t.id)}" title="Cambiar estado: Pendiente → En proceso → Lista" class="mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition ${btnCls}">
+                        <i data-lucide="${btnIcon}" class="h-3 w-3 ${st === 'todo' ? 'opacity-0' : ''}"></i>
+                      </button>
                       <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                          <span class="text-xs sm:text-[13px] font-semibold ${t.done ? 'line-through text-stone-400' : 'text-amber-50'}">${escapeHtml(t.title)}</span>
+                          <span class="text-xs sm:text-[13px] font-semibold ${st === 'done' ? 'line-through text-stone-400' : 'text-amber-50'}">${escapeHtml(t.title)}</span>
+                          ${badgeHtml}
                           ${t.week ? `<span class="text-[10px] text-amber-300/75 font-mono">${escapeHtml(t.week)}</span>` : ''}
                         </div>
                         ${t.desc ? `<p class="mt-0.5 text-[11px] text-stone-400 leading-relaxed">${escapeHtml(t.desc)}</p>` : ''}
+                        ${barHtml}
+                        ${subtasksHtml}
                         ${t.notes ? `<p class="mt-1.5 text-[11px] text-cyan-200 bg-cyan-500/10 border border-cyan-400/30 rounded-lg px-2.5 py-1 inline-block">${escapeHtml(t.notes)}</p>` : ''}
                       </div>
-                      <button type="button" data-edit-task="${escapeHtml(t.id)}" class="shrink-0 rounded-lg p-1.5 text-stone-400 hover:bg-[#2a2023] hover:text-cyan-300 transition" title="Editar o anotar">
+                      <button type="button" data-edit-task="${escapeHtml(t.id)}" class="shrink-0 rounded-lg p-1.5 text-stone-400 hover:bg-[#2a2023] hover:text-cyan-300 transition" title="Editar, avance o notas">
                         <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
                       </button>
-                    </div>
-                  `).join('') : `<div class="px-5 py-4 text-xs text-stone-500">Sin tareas en esta etapa todavía.</div>`}
+                    </div>`;
+                  }).join('') : `<div class="px-5 py-4 text-xs text-stone-500">Sin tareas en esta etapa todavía.</div>`}
                   <div class="px-4 py-2.5 sm:px-5">
                     <button type="button" data-add-phase="${phase.id}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 transition">
                       <i data-lucide="plus" class="h-3.5 w-3.5"></i> Sumar tarea a esta etapa
@@ -1169,20 +1256,65 @@
         });
       });
 
-      container.querySelectorAll('[data-toggle-task]').forEach(cb => {
-        cb.addEventListener('change', () => {
-          const task = state.tasks.find(t => t.id === cb.dataset.toggleTask);
-          if (task) {
-            task.done = cb.checked;
-            logActivity('tarea', (cb.checked ? 'Completada: ' : 'Reabierta: ') + task.title);
-            saveState();
-            renderChartsAndSummary();
-            renderTimeline();
+      container.querySelectorAll('[data-toggle-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const task = state.tasks.find(t => t.id === btn.dataset.toggleTask);
+          if (!task) return;
+          const cur = getTaskStatus(task);
+          const hasSubs = Array.isArray(task.subtasks) && task.subtasks.length > 0;
+          if (hasSubs) {
+            const nextDone = cur !== 'done';
+            task.subtasks.forEach(s => { s.done = nextDone; });
+            task.status = nextDone ? 'done' : 'todo';
+            task.done = nextDone;
+            task.progress = nextDone ? 100 : 0;
+            logActivity('tarea', (nextDone ? 'Completada: ' : 'Reabierta: ') + task.title);
+          } else if (cur === 'todo') {
+            task.status = 'doing';
+            task.done = false;
+            task.progress = task.progress && task.progress > 0 && task.progress < 100 ? task.progress : 50;
+            logActivity('tarea', `En proceso (${task.progress}%): ` + task.title);
+          } else if (cur === 'doing') {
+            task.status = 'done';
+            task.done = true;
+            task.progress = 100;
+            logActivity('tarea', 'Completada: ' + task.title);
+          } else {
+            task.status = 'todo';
+            task.done = false;
+            task.progress = 0;
+            logActivity('tarea', 'Reabierta: ' + task.title);
           }
+          saveState();
+          renderChartsAndSummary();
+          renderTimeline();
         });
       });
 
-      container.querySelectorAll('[data-edit-task]').forEach(btn => {
+      container.querySelectorAll('[data-subtask-task]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const task = state.tasks.find(t => t.id === cb.dataset.subtaskTask);
+          if (!task || !Array.isArray(task.subtasks)) return;
+          const idx = Number(cb.dataset.subtaskIdx);
+          if (!task.subtasks[idx]) return;
+          task.subtasks[idx].done = cb.checked;
+          const newProg = getTaskProgress(task);
+          const newSt = getTaskStatus(task);
+          task.progress = newProg;
+          task.status = newSt;
+          task.done = newSt === 'done';
+          if (newSt === 'done') {
+            logActivity('tarea', 'Completada: ' + task.title);
+          } else if (cb.checked) {
+            logActivity('tarea', `Avance (${newProg}%): ` + task.title);
+          }
+          saveState();
+          renderChartsAndSummary();
+          renderTimeline();
+        });
+      });
+
+            container.querySelectorAll('[data-edit-task]').forEach(btn => {
         btn.addEventListener('click', () => openTaskModal(btn.dataset.editTask));
       });
 
@@ -1292,6 +1424,13 @@
         document.getElementById('mTaskPhase').value = t.phase;
         document.getElementById('mTaskWeek').value = t.week || '';
         document.getElementById('mTaskNotes').value = t.notes || '';
+        document.getElementById('mTaskStatus').value = getTaskStatus(t);
+        const pr = getTaskProgress(t);
+        document.getElementById('mTaskProgress').value = String(pr);
+        document.getElementById('mTaskProgressLabel').textContent = pr + '%';
+        const subLines = Array.isArray(t.subtasks) ? t.subtasks.map(s => s.text).join('\n') : '';
+        document.getElementById('mTaskSubtasks').value = subLines;
+        document.getElementById('mSubtaskAutoHint').classList.toggle('hidden', !(Array.isArray(t.subtasks) && t.subtasks.length > 0));
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('taskModalTitle').textContent = 'Nueva tarea';
@@ -1300,6 +1439,11 @@
         document.getElementById('mTaskPhase').value = defaultPhase;
         document.getElementById('mTaskWeek').value = '';
         document.getElementById('mTaskNotes').value = '';
+        document.getElementById('mTaskStatus').value = 'todo';
+        document.getElementById('mTaskProgress').value = '0';
+        document.getElementById('mTaskProgressLabel').textContent = '0%';
+        document.getElementById('mTaskSubtasks').value = '';
+        document.getElementById('mSubtaskAutoHint').classList.add('hidden');
         delBtn.classList.add('hidden');
       }
       modal.classList.remove('hidden');
@@ -1368,20 +1512,48 @@
       const title = document.getElementById('mTaskTitle').value.trim();
       if (!title) { showToast('Escribí un título para la tarea'); return; }
       const phase = document.getElementById('mTaskPhase').value;
+      const statusVal = document.getElementById('mTaskStatus').value || 'todo';
+      let progVal = Number(document.getElementById('mTaskProgress').value) || 0;
+      if (statusVal === 'done') progVal = 100;
+      else if (statusVal === 'todo') progVal = 0;
+      else if (progVal <= 0 || progVal >= 100) progVal = 50;
+
+      const rawSubs = document.getElementById('mTaskSubtasks').value;
+      const existingTask = editingTaskId ? state.tasks.find(x => x.id === editingTaskId) : null;
+      const prevSubMap = {};
+      if (existingTask && Array.isArray(existingTask.subtasks)) {
+        existingTask.subtasks.forEach(s => { if (s && s.text) prevSubMap[s.text.trim().toLowerCase()] = !!s.done; });
+      }
+      const subtasks = rawSubs
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 20)
+        .map(text => ({ text, done: !!prevSubMap[text.toLowerCase()] }));
+
       const payload = {
         title,
         desc: document.getElementById('mTaskDesc').value.trim(),
         phase,
         week: document.getElementById('mTaskWeek').value.trim(),
-        notes: document.getElementById('mTaskNotes').value.trim()
+        notes: document.getElementById('mTaskNotes').value.trim(),
+        subtasks,
+        status: statusVal,
+        progress: progVal,
+        done: statusVal === 'done'
       };
-      if (editingTaskId) {
-        const t = state.tasks.find(x => x.id === editingTaskId);
-        if (t) Object.assign(t, payload);
-        logActivity('tarea', 'Tarea editada: ' + title);
+      if (subtasks.length > 0) {
+        payload.progress = getTaskProgress(payload);
+        payload.status = getTaskStatus(payload);
+        payload.done = payload.status === 'done';
+      }
+      if (existingTask) {
+        Object.assign(existingTask, payload);
+        const stTxt = payload.status === 'done' ? 'Completada' : (payload.status === 'doing' ? `En proceso ${payload.progress}%` : 'Pendiente');
+        logActivity('tarea', `Tarea (${stTxt}): ` + title);
         showToast('Tarea actualizada');
       } else {
-        state.tasks.push({ id: 't' + Date.now(), done: false, ...payload });
+        state.tasks.push({ id: 't' + Date.now(), ...payload });
         expandedPhases.add(phase);
         logActivity('tarea', 'Nueva tarea: ' + title);
         showToast('Tarea agregada');
@@ -2290,6 +2462,31 @@
         });
         renderFiles();
       });
+    });
+
+
+    // Sync task status dropdown & progress slider in Task Modal
+    document.getElementById('mTaskStatus').addEventListener('change', (e) => {
+      const val = e.target.value;
+      const slider = document.getElementById('mTaskProgress');
+      const lbl = document.getElementById('mTaskProgressLabel');
+      if (val === 'done') slider.value = '100';
+      else if (val === 'todo') slider.value = '0';
+      else if (Number(slider.value) <= 0 || Number(slider.value) >= 100) slider.value = '50';
+      lbl.textContent = slider.value + '%';
+    });
+    document.getElementById('mTaskProgress').addEventListener('input', (e) => {
+      const v = Number(e.target.value) || 0;
+      document.getElementById('mTaskProgressLabel').textContent = v + '%';
+      const sel = document.getElementById('mTaskStatus');
+      if (v >= 100) sel.value = 'done';
+      else if (v <= 0) sel.value = 'todo';
+      else sel.value = 'doing';
+    });
+
+    document.getElementById('mTaskSubtasks').addEventListener('input', (e) => {
+      const hasAny = e.target.value.split('\n').some(s => s.trim().length > 0);
+      document.getElementById('mSubtaskAutoHint').classList.toggle('hidden', !hasAny);
     });
 
     window.addEventListener('DOMContentLoaded', () => {
